@@ -9,7 +9,7 @@ Figma, and a real browser for checking UI work.
 
 A plugin connects however its provider allows — a browser OAuth flow, a personal
 token the user pastes, or no credential at all for a server on the same machine.
-Built against DSH `0.2.1-rc.2`; every package is on npm.
+Built against DSH `0.3.0-rc.3`; every package is on npm.
 
 ## Install
 
@@ -56,7 +56,7 @@ fetched.
 | `dsh-integrations-plugin` | The one Settings page the connection cards appear on |
 | `dsh-devkit-plugin` | The project's own lint, typecheck, test and build recipes |
 | `dsh-workflow-plugin` | Every bundle above behind one profile entry |
-| `dsh-mcp-oauth` | OAuth for MCP servers, and the authenticated bridge |
+| `dsh-mcp-oauth` | Shared MCP payload helpers and the legacy OAuth bridge |
 | `dsh-integration-host` | Host-half shell: endpoint patch, sign-in state, settings route, slash command |
 | `dsh-integration-ui` | Browser-half shell: panel body, result card, tool row, settings card, stylesheet |
 | `dsh-plugin-build` | The build every plugin runs |
@@ -73,7 +73,8 @@ harness tools (`mcp__atlassian__searchJiraIssuesUsingJql`, `getJiraIssue`,
 clicking a row opens the issue in the right panel, where a status transition and
 an assignee can be changed. `/atlassian status|login|logout|sync`.
 
-**Sentry.** `mcp.sentry.dev/mcp` over the same OAuth library. `sentry_present`
+**Sentry.** `mcp.sentry.dev/mcp` through the harness's managed MCP connection and
+account UI. `sentry_present`
 shows a search or a list of issue ids with status, assignee and event counts;
 clicking one opens the whole issue — stack trace, code location, suspect commit,
 tags — with **Resolve**, **Ignore**, **Reopen** and **Assign**. `/sentry
@@ -127,27 +128,21 @@ A bundle's patch inserts one row with its defaults; override it in
 - id: atlassian
   config:
     endpoint: https://mcp.atlassian.com/v1/mcp
-    redirectPort: 8143
-    debug: false
 - id: sentry
   config:
     endpoint: https://mcp.sentry.dev/mcp
-    redirectPort: 8144
-    debug: false
 - id: gitlab
   config:
     endpoint: https://gitlab.com
-    debug: false
 - id: figma
   config:
     endpoint: http://127.0.0.1:3845/mcp
-    debug: false
 ```
 
 `endpoint` is the MCP resource or, for GitLab, the instance root every call is
-made under. `redirectPort` is the first loopback port tried for an OAuth callback;
-the next free one is used if it is taken. `debug` logs the raw payload of every
-tool result.
+made under. Atlassian and Sentry use the harness's OAuth flow through the WebServer
+now, so `redirectPort` and `debug` in an older profile are accepted but ignored.
+The same is true of `debug` in the Figma and GitLab rows.
 
 Disable one plugin without uninstalling anything:
 

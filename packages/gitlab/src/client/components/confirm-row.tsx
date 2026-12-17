@@ -12,7 +12,7 @@
  * what lets a failed write keep the text and turn Send into the retry.
  */
 
-import { Button } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import type { ReviewDraft } from "../../shared/panel";

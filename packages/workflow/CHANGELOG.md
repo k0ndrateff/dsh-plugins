@@ -1,5 +1,44 @@
 # dsh-workflow-plugin
 
+## 0.5.0
+
+### Minor Changes
+
+- Updated packages to DSH v0.3.0
+
+### Patch Changes
+
+- Updated dependencies
+  - dsh-atlassian-plugin@0.7.0
+  - dsh-browser-plugin@0.6.0
+  - dsh-devkit-plugin@0.5.0
+  - dsh-figma-plugin@0.5.0
+  - dsh-gitlab-plugin@0.6.0
+  - dsh-integrations-plugin@0.5.0
+  - dsh-sentry-plugin@0.5.0
+
+## 0.4.0
+
+### Minor Changes
+
+- Support DSH 0.3.0-rc.3. Every bundle now declares the new `engines.dsh` and
+  dependency versions; client bundles use the `/client` specifiers and
+  `meta.stylesheets` of the dynamic client packages. Atlassian, Sentry and Figma
+  use the managed MCP stack and show their account on the Plugins page; GitLab
+  added a connector account. The bundles carry localized metadata and detail
+  previews for English, Russian and Chinese.
+
+### Patch Changes
+
+- Updated dependencies
+  - dsh-atlassian-plugin@0.6.0
+  - dsh-sentry-plugin@0.4.0
+  - dsh-gitlab-plugin@0.5.0
+  - dsh-figma-plugin@0.4.0
+  - dsh-integrations-plugin@0.4.0
+  - dsh-devkit-plugin@0.4.0
+  - dsh-browser-plugin@0.5.0
+
 ## 0.3.0
 
 ### Minor Changes

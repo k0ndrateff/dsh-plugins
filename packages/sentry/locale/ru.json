@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "Sentry",
+		"description": "Ошибки Sentry в DeepSeek Harness: поиск, чтение стека, смена статуса и назначение исполнителя.",
+		"detail": "docs/DETAIL.ru.md"
+	}
+}

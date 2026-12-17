@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
-import type { StoredEntry } from "@deepseek-ai/dsh-client-ui-slots";
+import type { StoredEntry } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { integrationTabs } from "../src/client/tabs";
 
 /** One registration, as the slot core stores it. */

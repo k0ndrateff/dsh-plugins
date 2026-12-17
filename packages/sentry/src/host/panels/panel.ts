@@ -13,11 +13,10 @@
  * back to the selected default.
  */
 
-import type { RuntimeState } from "dsh-integration-host";
+import type { McpCaller, RuntimeState } from "dsh-integration-host";
 import {
 	asRecord,
 	type GrantStore,
-	type McpBridge,
 	mcpJson,
 	mcpText,
 	pickString,
@@ -40,7 +39,7 @@ const WHOAMI_TOOL = "whoami";
 
 /** What the panel needs from the plugin. */
 export interface PanelDeps {
-	readonly bridge: McpBridge;
+	readonly mcp: McpCaller;
 	readonly state: RuntimeState<OrganizationFacts>;
 	/** Where a selected default organization is remembered, when the host passes it. */
 	readonly store?: Pick<GrantStore, "remember">;
@@ -78,7 +77,7 @@ export class PanelApi {
 		ignoreMode?: string,
 		organization?: string,
 	): Promise<IssuePanel> {
-		await this.deps.bridge.callTool(UPDATE_TOOL, {
+		await this.deps.mcp.callTool(UPDATE_TOOL, {
 			organizationSlug: this.organizationOf(organization),
 			issueId: id,
 			status,
@@ -99,7 +98,7 @@ export class PanelApi {
 		assignedTo: string | null,
 		organization?: string,
 	): Promise<IssuePanel> {
-		await this.deps.bridge.callTool(UPDATE_TOOL, {
+		await this.deps.mcp.callTool(UPDATE_TOOL, {
 			organizationSlug: this.organizationOf(organization),
 			issueId: id,
 			assignedTo,
@@ -119,7 +118,7 @@ export class PanelApi {
 	 * @returns `user:<id>`, or null when the answer names no id.
 	 */
 	async me(): Promise<string | null> {
-		const value = await this.deps.bridge.callTool(WHOAMI_TOOL, {});
+		const value = await this.deps.mcp.callTool(WHOAMI_TOOL, {});
 		const id = this.userIdOf(value);
 
 		return id === undefined ? null : `user:${id}`;
@@ -169,7 +168,7 @@ export class PanelApi {
 
 	/** Read one issue document from one organization. */
 	private async read(id: string, organization: string): Promise<IssueDetail> {
-		const value = await this.deps.bridge.callTool(RESOURCE_TOOL, {
+		const value = await this.deps.mcp.callTool(RESOURCE_TOOL, {
 			organizationSlug: organization,
 			resourceType: "issue",
 			resourceId: id,

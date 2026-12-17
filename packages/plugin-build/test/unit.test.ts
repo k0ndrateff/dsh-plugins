@@ -3,9 +3,10 @@
  *
  * The builder's whole risk is drift: a plugin importing a workspace library the
  * map does not alias would silently bundle that library's built `lib/` instead
- * of its source, and a plugin going back to its own stylesheet placeholder would
- * leave the shared one undefined. Both are caught by reading the packages here
- * rather than by running a build, so this file needs no toolchain.
+ * of its source, and a plugin going back to injecting its own stylesheet would
+ * bypass the module metadata the renderer now owns. Both are caught by reading
+ * the packages here rather than by running a build, so this file needs no
+ * toolchain.
  */
 
 import { describe, expect, test } from "bun:test";
@@ -78,30 +79,29 @@ describe("workspace libraries", () => {
 	});
 });
 
-describe("the stylesheet placeholder", () => {
-	test("no plugin declares a stylesheet placeholder of its own", async () => {
+describe("stylesheet metadata", () => {
+	test("plugins no longer inject stylesheet elements themselves", async () => {
 		const own = new Set<string>();
 
-		for await (const path of glob("packages/*/build.mjs", { cwd: ROOT })) {
-			for (const match of read(path).matchAll(/__DSH_[A-Z0-9_]+_STYLES__/gu))
-				own.add(`${path}: ${match[0]}`);
+		for await (const path of glob("packages/*/src/**/*.{ts,tsx}", {
+			cwd: ROOT,
+		})) {
+			const source = read(path);
+
+			if (
+				source.includes("installStyles(") ||
+				source.includes("__DSH_STYLES__")
+			)
+				own.add(path);
 		}
 
 		expect([...own]).toEqual([]);
 	});
 
-	test("the packages that draw anything install the shared placeholder", async () => {
-		const runtimes: string[] = [];
+	test("the client wrapper registers the compiled stylesheet as metadata", () => {
+		const source = read("packages/plugin-build/src/build.mjs");
 
-		for await (const path of glob(
-			"packages/*/src/client/styles/styles-runtime.ts",
-			{ cwd: ROOT },
-		))
-			runtimes.push(path);
-
-		expect(runtimes.length).toBeGreaterThan(0);
-
-		for (const path of runtimes)
-			expect(read(path), path).toContain("__DSH_STYLES__");
+		expect(source).toContain("meta: () => ({ stylesheets:");
+		expect(source).toContain("CLIENT_STYLESHEET_PATH");
 	});
 });

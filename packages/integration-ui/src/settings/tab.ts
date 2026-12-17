@@ -24,10 +24,10 @@ import type {} from "@deepseek-ai/dsh-client-ui-settings/client";
 import type {
 	PropsRuntime,
 	SlotComponent,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import { createElement, type ReactNode } from "react";
 
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
 	interface SlotMap {
 		/**
 		 * One integration's card inside the shared Integrations settings page.

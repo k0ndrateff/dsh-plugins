@@ -7,7 +7,7 @@
  */
 
 import type {} from "@deepseek-ai/dsh-client-ui-sidebar-right/client";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { ReactNode } from "react";
 import type { PanelProvider } from "./types";
 

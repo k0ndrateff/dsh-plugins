@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "开发者工具包",
+		"description": "将项目自己的 lint、类型检查、测试和构建配方整合为 DeepSeek Harness 中的一个工具。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

@@ -6,7 +6,7 @@
  * answered — and a click opens the harness's own panel on that node.
  */
 
-import { Tag } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Tag } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { Facts } from "dsh-integration-ui";
 import type { FigmaNodeCard } from "../../shared/meta";
 import { openPanel } from "../sidebar/open";

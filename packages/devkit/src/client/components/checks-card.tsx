@@ -14,8 +14,8 @@
  * belongs to `dsh-integration-ui`; what is devkit's is what one check looks like.
  */
 
-import { writeClipboard } from "@deepseek-ai/dsh-client-ui-primitives";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+import { writeClipboard } from "@deepseek-ai/dsh-client-ui-primitives/client";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { CardProvider } from "dsh-integration-ui";
 import { useState } from "react";
 import {

@@ -12,7 +12,7 @@
  * original opens in its own tab.
  */
 
-import { Button } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import * as styles from "../styles/styles.css";

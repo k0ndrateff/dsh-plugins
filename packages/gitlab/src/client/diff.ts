@@ -18,7 +18,7 @@
  * without a diff under it.
  */
 
-import type { DiffHunk } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { DiffHunk } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { DiffFile } from "../shared/panel";
 
 /** `@@ -1,4 +1,6 @@`, which starts a new hunk. */

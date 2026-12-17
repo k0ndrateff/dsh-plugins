@@ -15,7 +15,7 @@
  * the row as its tooltip, which is where somebody debugging a claim looks for it.
  */
 
-import { StateDot } from "@deepseek-ai/dsh-client-ui-primitives";
+import { StateDot } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import * as styles from "../styles/styles.css";
 

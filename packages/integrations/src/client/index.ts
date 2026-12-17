@@ -17,7 +17,6 @@ import type { Context } from "@deepseek-ai/cordis";
 import type {} from "@deepseek-ai/dsh-client-ui-renderer/client";
 import type {} from "@deepseek-ai/dsh-client-ui-settings/client";
 import { registerIntegrationsSection } from "./section";
-import { installIntegrationsStyles } from "./styles/styles-runtime";
 
 /** The client services this half needs. */
 export const inject = ["slots"];
@@ -29,7 +28,6 @@ export const inject = ["slots"];
 export const apply = (ctx: Context): void => {
 	// The compiled stylesheet is inlined into this bundle at build time and
 	// tagged with the plugin id, so turning the plugin off removes it too.
-	ctx.effect(() => installIntegrationsStyles(), "integrations: stylesheet");
 
 	registerIntegrationsSection(ctx);
 };

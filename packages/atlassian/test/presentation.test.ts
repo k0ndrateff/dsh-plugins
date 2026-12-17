@@ -3,7 +3,7 @@
  * failures keep their reason, URLs are accepted, limits reach the model, and a
  * card or panel works with the site it names.
  *
- * These run against a bridge that answers from a script; the live server is
+ * These run against a mcp that answers from a script; the live server is
  * covered by `dry-run`, and the provider's own Markdown by `readers`.
  */
 
@@ -18,22 +18,22 @@ import { issueKeyOf, pageIdOf, presentTool } from "../src/host/tools/present";
 import { withWriteInstruction } from "../src/host/tools/write-instruction";
 import { asPresentation } from "../src/shared/presentation";
 
-/** One call the fake bridge was asked to make. */
+/** One call the fake mcp was asked to make. */
 interface Call {
 	readonly name: string;
 	readonly args: Record<string, unknown>;
 }
 
-/** A bridge that answers from a script, and records what it was asked. */
+/** A mcp that answers from a script, and records what it was asked. */
 function fakeBridge(answer: (call: Call) => unknown): {
-	bridge: McpBridge;
+	mcp: McpBridge;
 	calls: Call[];
 } {
 	const calls: Call[] = [];
 
 	return {
 		calls,
-		bridge: {
+		mcp: {
 			callTool: async (name: string, args: Record<string, unknown>) => {
 				const call = { name, args };
 				calls.push(call);
@@ -123,12 +123,12 @@ describe("a URL is accepted where a key is", () => {
 
 describe("atlassian_present", () => {
 	test("a search the server refused is an error, not an empty result", async () => {
-		const { bridge } = fakeBridge(() => {
+		const { mcp } = fakeBridge(() => {
 			throw new Error("JQL is invalid: unexpected token");
 		});
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 
@@ -143,10 +143,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("a search that matched nothing stays an answer", async () => {
-		const { bridge } = fakeBridge(() => text({ issues: [] }));
+		const { mcp } = fakeBridge(() => text({ issues: [] }));
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 		const value = (await definition.execute(
@@ -159,7 +159,7 @@ describe("atlassian_present", () => {
 	});
 
 	test("per-item failures carry the server's reason", async () => {
-		const { bridge } = fakeBridge((call) => {
+		const { mcp } = fakeBridge((call) => {
 			if (call.args.issueIdOrKey === "NOPE-1")
 				throw new Error("Issue does not exist or you lack permission");
 			if (call.name === "getJiraIssue") return text(ISSUE);
@@ -168,7 +168,7 @@ describe("atlassian_present", () => {
 		});
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 		const value = (await definition.execute(
@@ -183,10 +183,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("a URL is resolved through its key", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE));
+		const { mcp, calls } = fakeBridge(() => text(ISSUE));
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 
@@ -199,10 +199,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("one card reads at most 25 keys, and says how many it dropped", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE));
+		const { mcp, calls } = fakeBridge(() => text(ISSUE));
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 		const keys = Array.from({ length: 30 }, (_, index) => `DEV-${index + 1}`);
@@ -219,10 +219,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("the schema and the description carry the cap and the model cost", () => {
-		const { bridge } = fakeBridge(() => text(ISSUE));
+		const { mcp } = fakeBridge(() => text(ISSUE));
 		const definition: ToolDefinition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 		const issues = (
@@ -238,10 +238,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("the card carries the site it was resolved on", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE));
+		const { mcp, calls } = fakeBridge(() => text(ISSUE));
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: twoSites(),
 		});
 		const value = (await definition.execute(
@@ -257,10 +257,10 @@ describe("atlassian_present", () => {
 	});
 
 	test("no known site names the sync command, not a new sign-in", async () => {
-		const { bridge } = fakeBridge(() => text(ISSUE));
+		const { mcp } = fakeBridge(() => text(ISSUE));
 		const definition = presentTool.create({
 			ctx: context,
-			bridge,
+			mcp,
 			state: new RuntimeState<SiteFacts>(),
 		});
 
@@ -291,8 +291,8 @@ describe("the panel", () => {
 		});
 
 	test("comments say how many exist, not how many were read", async () => {
-		const { bridge } = panelBridge(false);
-		const panel = new PanelApi({ bridge, state: twoSites() });
+		const { mcp } = panelBridge(false);
+		const panel = new PanelApi({ mcp, state: twoSites() });
 		const loaded = await panel.issue("DEV-1");
 
 		expect(loaded.comments).toHaveLength(1);
@@ -300,8 +300,8 @@ describe("the panel", () => {
 	});
 
 	test("a failed workflow read says why instead of disappearing", async () => {
-		const { bridge } = panelBridge(true);
-		const panel = new PanelApi({ bridge, state: twoSites() });
+		const { mcp } = panelBridge(true);
+		const panel = new PanelApi({ mcp, state: twoSites() });
 		const loaded = await panel.issue("DEV-1");
 
 		expect(loaded.transitions).toHaveLength(0);
@@ -309,8 +309,8 @@ describe("the panel", () => {
 	});
 
 	test("an explicit site is used for the read and the link", async () => {
-		const { bridge, calls } = panelBridge(false);
-		const panel = new PanelApi({ bridge, state: twoSites() });
+		const { mcp, calls } = panelBridge(false);
+		const panel = new PanelApi({ mcp, state: twoSites() });
 		const loaded = await panel.issue("DEV-1", "cloud-b");
 
 		expect(calls[0]?.args.cloudId).toBe("cloud-b");
@@ -318,11 +318,11 @@ describe("the panel", () => {
 	});
 
 	test("the default site is switched without signing out, and remembered", async () => {
-		const { bridge } = panelBridge(false);
+		const { mcp } = panelBridge(false);
 		const remembered: Record<string, unknown>[] = [];
 		const state = twoSites();
 		const panel = new PanelApi({
-			bridge,
+			mcp,
 			state,
 			store: {
 				remember: async (patch: Record<string, unknown>) => {
@@ -338,8 +338,8 @@ describe("the panel", () => {
 	});
 
 	test("an unknown site is refused, not silently replaced", async () => {
-		const { bridge } = panelBridge(false);
-		const panel = new PanelApi({ bridge, state: twoSites() });
+		const { mcp } = panelBridge(false);
+		const panel = new PanelApi({ mcp, state: twoSites() });
 
 		let failure = "";
 		try {

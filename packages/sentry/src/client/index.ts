@@ -44,7 +44,6 @@ import { PLUGIN_ID } from "./plugin-id";
 import { PANEL_ID, panelDefinition } from "./sidebar/definition";
 import { installPanelOpener } from "./sidebar/open";
 import { SentryPanel, SentryPanelTitle } from "./sidebar/panel";
-import { installSentryStyles } from "./styles/styles-runtime";
 
 /** The client services this half needs. */
 export const inject = ["slots", "uiConversation"];
@@ -56,7 +55,6 @@ export const inject = ["slots", "uiConversation"];
 export const apply = (ctx: Context): void => {
 	// The compiled stylesheet is inlined into this bundle at build time and
 	// tagged with the plugin id, so turning the plugin off removes it too.
-	ctx.effect(() => installSentryStyles(), "sentry: stylesheet");
 
 	// The card's payload arrives as a durable session record; this definition
 	// turns it into a Chat node the turn tail can select.

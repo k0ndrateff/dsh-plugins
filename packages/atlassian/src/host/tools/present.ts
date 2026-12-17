@@ -15,14 +15,9 @@
 
 import type { Context } from "@deepseek-ai/cordis";
 import type { ToolDefinition, ToolExecution } from "@deepseek-ai/dsh-tools";
-import type { RuntimeState } from "dsh-integration-host";
+import type { McpCaller, RuntimeState } from "dsh-integration-host";
 import { nonEmptyString } from "dsh-integration-host/shape";
-import {
-	asRecord,
-	type JsonValue,
-	type McpBridge,
-	mcpJson,
-} from "dsh-mcp-oauth";
+import { asRecord, type JsonValue, mcpJson } from "dsh-mcp-oauth";
 import type { AtlassianMeta, IssueCard, PageCard } from "../../shared/meta";
 import type {
 	AtlassianPresentation,
@@ -37,7 +32,7 @@ import type { SiteFacts } from "../store/site";
 /** What the tool needs from the plugin to resolve and record one card. */
 export interface PresentDeps {
 	readonly ctx: Context;
-	readonly bridge: McpBridge;
+	readonly mcp: McpCaller;
 	readonly state: RuntimeState<SiteFacts>;
 }
 
@@ -356,7 +351,7 @@ class PresentTool {
 
 		for (const key of args.issues) {
 			try {
-				const value = await deps.bridge.callTool("getJiraIssue", {
+				const value = await deps.mcp.callTool("getJiraIssue", {
 					cloudId,
 					issueIdOrKey: key,
 					fields: this.ISSUE_FIELDS,
@@ -375,7 +370,7 @@ class PresentTool {
 		}
 
 		if (args.jql !== undefined) {
-			const value = await deps.bridge.callTool("searchJiraIssuesUsingJql", {
+			const value = await deps.mcp.callTool("searchJiraIssuesUsingJql", {
 				cloudId,
 				jql: args.jql,
 				fields: this.ISSUE_FIELDS,
@@ -390,7 +385,7 @@ class PresentTool {
 
 		for (const id of args.pages) {
 			try {
-				const value = await deps.bridge.callTool("getConfluencePage", {
+				const value = await deps.mcp.callTool("getConfluencePage", {
 					cloudId,
 					pageId: id,
 				});
@@ -404,7 +399,7 @@ class PresentTool {
 		}
 
 		if (args.cql !== undefined) {
-			const value = await deps.bridge.callTool("searchConfluenceUsingCql", {
+			const value = await deps.mcp.callTool("searchConfluenceUsingCql", {
 				cloudId,
 				cql: args.cql,
 				limit: this.MAX_ITEMS,

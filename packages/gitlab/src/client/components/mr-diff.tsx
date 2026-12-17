@@ -12,7 +12,7 @@ import {
 	DiffBlock,
 	type DiffBlockLabels,
 	Tag,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import type { DiffFile } from "../../shared/panel";
 import { patchToHunks } from "../diff";

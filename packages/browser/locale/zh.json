@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "浏览器",
+		"description": "供智能体检查界面工作的真实浏览器：每个会话一个，并在侧边栏中实时显示。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

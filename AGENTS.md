@@ -11,11 +11,13 @@
 
 Текущее состояние — Atlassian (Jira + Confluence), Sentry, GitLab, Figma,
 проект-плагин проверок и агентский браузер. **M0–M8 сделаны**:
-`dsh-mcp-oauth` вынесена и умеет мультиаккаунт и no-auth, `dsh-integration-host` и
-`dsh-integration-ui` держат общую обвязку интеграции, Atlassian, Sentry, GitLab,
-Figma и devkit работают на них, `dsh-workflow-plugin` подключает всё сразу, а
-`docs/market.json` ставит плагины из UI. Дайджест и корреляция были сделаны и
-удалены — они себя не оправдали (решение 32 в roadmap). Куда идём —
+`dsh-integration-host` и `dsh-integration-ui` держат общую обвязку интеграции;
+Atlassian, Sentry и Figma ходят через штатный `dsh-mcp-manager`/`dsh-mcp-client`
+и показывают аккаунт на странице Plugins, GitLab использует REST и
+`connectorAccounts`, devkit работает на той же обвязке, `dsh-workflow-plugin`
+подключает всё сразу, а `docs/market.json` ставит плагины из UI. `dsh-mcp-oauth`
+остаётся библиотекой общих помощников и legacy-моста. Дайджест и корреляция были
+сделаны и удалены — они себя не оправдали (решение 32 в roadmap). Куда идём —
 [docs/roadmap.md](docs/roadmap.md): агентский браузер (M9, в работе), локализация,
 upstream и докрутки идей.
 
@@ -26,7 +28,7 @@ upstream и докрутки идей.
 
 ```
 packages/
-├── mcp-oauth/        dsh-mcp-oauth         библиотека: OAuth для MCP-серверов
+├── mcp-oauth/        dsh-mcp-oauth         библиотека: помощники MCP и legacy OAuth
 ├── integration-host/ dsh-integration-host  библиотека: общий хостовый каркас
 ├── integration-ui/   dsh-integration-ui    библиотека: общая обвязка UI
 ├── plugin-build/     dsh-plugin-build      библиотека: общий build.mjs плагинов
@@ -188,10 +190,10 @@ factory})`; её `require` умеет **только** то, что перечи
   одном экземпляре, потому что его требуют и code-, и refresh-обмен.
 - **Копипасты build-обвязки больше нет.** `build.mjs` каждого плагина — две
   строки, которые зовут `dsh-plugin-build`; там же живёт `workspaceResolver` для
-  vanilla-extract, карта workspace-библиотек и ключ `__DSH_STYLES__`. Новый
-  пакет не копирует сборку, а зависит от библиотеки. Карточка и определение
-  turn-data с M4 живут в `dsh-integration-ui`, и devkit больше не держит своей
-  копии.
+  vanilla-extract, карта workspace-библиотек и обёртка, которая кладёт CSS в
+  `meta.stylesheets` регистрации модуля. Новый пакет не копирует сборку, а
+  зависит от библиотеки. Карточка и определение turn-data с M4 живут в
+  `dsh-integration-ui`, и devkit больше не держит своей копии.
 - **Переиспользуемая функция — та, у которой понятен вход и выход.** Если для
   повторного использования нужно знать внутренности — это не функция, а
   скрытая связность.
@@ -267,8 +269,11 @@ factory})`; её `require` умеет **только** то, что перечи
   `settings.section` — это отдельная страница настроек фичи (страница
   Integrations). Класть форму конфигурации в опись — не канон: так она попадает
   туда, где ничего не настраивается.
-- **OAuth для MCP в харнессе не существует.** Стоковый `dsh-mcp-client` умеет
-  только статический заголовок `Authorization`; всё остальное — наша библиотека.
+- **OAuth для MCP теперь есть в харнессе.** `dsh-mcp-client` умеет OAuth с DCR,
+  PKCE, refresh и credential-записями, `dsh-mcp-manager` — регистрацию серверов,
+  авторизацию, статус и restart, а `dsh-mcp-account` показывает аккаунт на
+  странице Plugins. Своя библиотека `dsh-mcp-oauth` для новых интеграций не
+  нужна: она осталась ради общих помощников и legacy-моста.
 - **Провайдер может быть недоступен по MCP, и это не баг плагина.** MCP-сервер
   GitLab включается на уровне top-level группы (Owner), а его токен имеет
   единственный скоуп `mcp`, который REST не принимает вовсе: `401`. Поэтому

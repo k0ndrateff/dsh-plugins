@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "集成",
+		"description": "DeepSeek Harness 中所有集成的统一设置页面：登录、检查连接，并查看各集成提供的功能。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

@@ -28,6 +28,16 @@ export {
 	resolveEndpointConfig,
 } from "./config";
 export type { AccountFacts, FactsReader } from "./facts";
+export {
+	decorateManagedTools,
+	failureOfStatus,
+	ManagedMcp,
+	type McpCaller,
+} from "./managed-mcp";
+export {
+	ManagedMcpAuth,
+	type ManagedMcpAuthDeps,
+} from "./manager-auth";
 export { stripHtmlComments } from "./markdown";
 export {
 	BadRequest,
@@ -38,7 +48,6 @@ export {
 	type RouteBody,
 	type RouteContext,
 	type RouteHandler,
-	type RouteHost,
 	type RouteSpec,
 } from "./route";
 export { RuntimeState } from "./state";

@@ -43,7 +43,6 @@ import { PANEL_ID, panelDefinition } from "./sidebar/definition";
 import { BrowserIndicator, INDICATOR_ID } from "./sidebar/indicator";
 import { installPanelOpener } from "./sidebar/open";
 import { BrowserPanel, BrowserPanelTitle } from "./sidebar/panel";
-import { installBrowserStyles } from "./styles/styles-runtime";
 
 /** The client services this half needs. */
 export const inject = ["slots"];
@@ -55,7 +54,6 @@ export const inject = ["slots"];
 export const apply = (ctx: Context): void => {
 	// The compiled stylesheet is inlined into this bundle at build time and
 	// tagged with the plugin id, so turning the plugin off removes it too.
-	ctx.effect(() => installBrowserStyles(), "browser: stylesheet");
 
 	// The tool row opens the panel through this, and it is a no-op in a build
 	// without one: the click then stays with the browser.

@@ -16,7 +16,7 @@
 import type {
 	PropsRenderSlots,
 	SnapshotSelectorHook,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import * as styles from "../styles/styles.css";

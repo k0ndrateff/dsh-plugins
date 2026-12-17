@@ -16,7 +16,7 @@
 import {
 	type SegmentedTab,
 	SegmentedTabs,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import {
 	createPanelBody,
 	createPanelTitle,

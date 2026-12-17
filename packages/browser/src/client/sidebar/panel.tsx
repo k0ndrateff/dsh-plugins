@@ -25,9 +25,9 @@
  * making a person forget what happened.
  */
 
-import { Button, StateDot } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button, StateDot } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type {} from "@deepseek-ai/dsh-client-ui-sidebar-right/client";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type {
 	KeyboardEvent as ReactKeyboardEvent,
 	MouseEvent as ReactMouseEvent,

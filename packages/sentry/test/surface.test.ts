@@ -1,5 +1,5 @@
 /**
- * The panel, the card tool, and the route — against a bridge that answers from
+ * The panel, the card tool, and the route — against a mcp that answers from
  * a script.
  *
  * What matters here is the contract: which MCP tool each operation calls, with
@@ -21,22 +21,22 @@ import { presentTool } from "../src/host/tools/present";
 import type { SentryStatus } from "../src/shared/status";
 
 test("the card, tool and route", async () => {
-	/** One call the fake bridge was asked to make. */
+	/** One call the fake mcp was asked to make. */
 	interface Call {
 		readonly name: string;
 		readonly args: Record<string, unknown>;
 	}
 
-	/** A bridge that answers from a script, and records what it was asked. */
+	/** A mcp that answers from a script, and records what it was asked. */
 	function fakeBridge(answers: (call: Call) => unknown): {
-		bridge: McpBridge;
+		mcp: McpBridge;
 		calls: Call[];
 	} {
 		const calls: Call[] = [];
 
 		return {
 			calls,
-			bridge: {
+			mcp: {
 				callTool: async (name: string, args: Record<string, unknown>) => {
 					const call = { name, args };
 					calls.push(call);
@@ -123,8 +123,8 @@ Found **2** issues:
 
 	console.log("\n=== the panel ===");
 	{
-		const { bridge, calls } = fakeBridge(() => text(ISSUE_DOC));
-		const panel = new PanelApi({ bridge, state: signedIn() });
+		const { mcp, calls } = fakeBridge(() => text(ISSUE_DOC));
+		const panel = new PanelApi({ mcp, state: signedIn() });
 		const loaded = await panel.issue("CHECKOUT-13P");
 
 		expect(
@@ -182,7 +182,7 @@ Found **2** issues:
 		).toBe(true);
 
 		const anonymous = new PanelApi({
-			bridge: fakeBridge(() => text(ISSUE_DOC)).bridge,
+			mcp: fakeBridge(() => text(ISSUE_DOC)).mcp,
 			state: new RuntimeState<OrganizationFacts>(),
 		});
 
@@ -199,7 +199,7 @@ Found **2** issues:
 		).toBe(true);
 
 		const empty = new PanelApi({
-			bridge: fakeBridge(() => text("no document here")).bridge,
+			mcp: fakeBridge(() => text("no document here")).mcp,
 			state: signedIn(),
 		});
 
@@ -218,10 +218,10 @@ Found **2** issues:
 
 	console.log("\n=== the card tool ===");
 	{
-		const { bridge, calls } = fakeBridge((call) =>
+		const { mcp, calls } = fakeBridge((call) =>
 			call.name === "search_issues" ? text(SEARCH_DOC) : text(ISSUE_DOC),
 		);
-		const definition = presentTool.create({ bridge, state: signedIn() });
+		const definition = presentTool.create({ mcp, state: signedIn() });
 		const value = (await definition.execute(
 			{ query: "unresolved errors", title: "Ошибки" },
 			execution(),
@@ -279,13 +279,13 @@ Found **2** issues:
 			`an id the server refuses is reported, not thrown — ${`${byId.shown} shown, ${byId.failed.length} failed`}`,
 		).toBe(true);
 
-		const { bridge: failing } = fakeBridge((call) => {
+		const { mcp: failing } = fakeBridge((call) => {
 			if (call.args.resourceId === "NOPE-1") throw new Error("not found");
 
 			return text(ISSUE_DOC);
 		});
 		const partial = (await presentTool
-			.create({ bridge: failing, state: signedIn() })
+			.create({ mcp: failing, state: signedIn() })
 			.execute({ issues: ["CHECKOUT-13P", "NOPE-1"] }, execution())) as {
 			shown: number;
 			failed: string[];
@@ -315,11 +315,11 @@ Found **2** issues:
 			`a call with neither query nor ids is refused — ${nothing}`,
 		).toBe(true);
 
-		const { bridge: emptyBridge } = fakeBridge(() =>
+		const { mcp: emptyBridge } = fakeBridge(() =>
 			text("No issues found matching your search criteria"),
 		);
 		const empty = (await presentTool
-			.create({ bridge: emptyBridge, state: signedIn() })
+			.create({ mcp: emptyBridge, state: signedIn() })
 			.execute({ query: "is:unresolved" }, execution())) as {
 			shown: number;
 			summary: string;
@@ -333,7 +333,7 @@ Found **2** issues:
 
 	console.log("\n=== the route ===");
 	{
-		const { bridge } = fakeBridge(() => text(ISSUE_DOC));
+		const { mcp } = fakeBridge(() => text(ISSUE_DOC));
 		const state = signedIn();
 		const status: SentryStatus = {
 			signedIn: true,
@@ -359,7 +359,7 @@ Found **2** issues:
 				loginMessage: () => "Opening your browser…",
 				settleNotice: async () => {},
 			},
-			panel: new PanelApi({ bridge, state }),
+			panel: new PanelApi({ mcp, state }),
 		});
 
 		/** One request/response pair, without a socket under it. */

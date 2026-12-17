@@ -15,11 +15,9 @@
  * of an unregistered specifier throws in the page.
  *
  * Styles are authored in vanilla-extract (`*.css.ts`), which compiles them to
- * static CSS at build time. That CSS is compiled in a first pass and inlined
- * into the script in the second, because the client module system serves exactly
- * one artifact per package: a separate stylesheet file would never reach the
- * page. A plugin whose `styles-runtime.ts` reads the `__DSH_STYLES__` placeholder
- * gets that text, whatever the package is called.
+ * static CSS at build time. That CSS is compiled in a first pass and carried by
+ * the bundle's module metadata (`meta.stylesheets`) in the second, so the
+ * renderer owns installing and replacing it with the rest of the plugin.
  *
  * A package with no `src/client` is host-only, and only the first half is built.
  */
@@ -39,9 +37,9 @@ const PLATFORM_MODULES = [
 	"zod",
 	"@tanstack/react-virtual",
 	"@deepseek-ai/dsh-client-store",
-	"@deepseek-ai/dsh-client-ui-slots",
-	"@deepseek-ai/dsh-client-ui-primitives",
-	"@deepseek-ai/dsh-client-ui-dockkit",
+	"@deepseek-ai/dsh-client-ui-slots/client",
+	"@deepseek-ai/dsh-client-ui-primitives/client",
+	"@deepseek-ai/dsh-client-ui-dockkit/client",
 ];
 
 /**
@@ -60,8 +58,8 @@ const HARNESS_PACKAGES = [
 /** Where the stylesheet pass writes before it is inlined. */
 const STYLE_DIR = ".build";
 
-/** The stylesheet placeholder the build substitutes the compiled CSS for. */
-const STYLES_DEFINE = "__DSH_STYLES__";
+/** The stylesheet's package-relative path, used as its metadata key. */
+const CLIENT_STYLESHEET_PATH = "src/client/styles/styles.css.ts";
 
 /** The browser half's entry, relative to the package root. */
 const CLIENT_ENTRY = "src/client/index.ts";
@@ -163,14 +161,20 @@ const compileStyles = async (libraries) => {
 	return css;
 };
 
-/** The factory wrapper the client module system expects. */
-const clientWrapper = (name) => ({
+/** The factory and stylesheet metadata wrapper the client module system expects. */
+const clientWrapper = (name, css) => ({
 	banner: {
 		js:
 			`window.__ModuleLoader__.load({ id: ${JSON.stringify(name)}, factory: (require) => {\n` +
 			"var module = { exports: {} }; var exports = module.exports;",
 	},
-	footer: { js: "return module.exports; } });" },
+	footer: {
+		js:
+			"return module.exports; }, " +
+			"meta: () => ({ stylesheets: { " +
+			`${JSON.stringify(CLIENT_STYLESHEET_PATH)}: { text: () => ${JSON.stringify(css)} }` +
+			" } }) });",
+	},
 });
 
 /** The host half's build options. */
@@ -180,7 +184,7 @@ const hostOptions = (libraries) => ({
 	bundle: true,
 	format: "esm",
 	platform: "node",
-	target: "node22",
+	target: "node24",
 	sourcemap: true,
 	external: HARNESS_PACKAGES,
 	alias: libraries,
@@ -205,8 +209,8 @@ const clientOptions = (pkg, css, libraries) => ({
 	// React must never be inlined: a second copy breaks hooks in the page.
 	external: [...PLATFORM_MODULES, ...(pkg.dsh?.client?.external ?? [])],
 	alias: libraries,
-	// Class names are still compiled here, but the CSS was collected above and
-	// is inlined by `define`, so this pass emits no stylesheet file.
+	// Class names are still compiled here; the CSS was collected above and rides
+	// in the module metadata, so this pass emits no stylesheet file.
 	plugins: [
 		vanillaExtractPlugin({
 			outputCss: false,
@@ -216,9 +220,8 @@ const clientOptions = (pkg, css, libraries) => ({
 	],
 	define: {
 		"process.env.NODE_ENV": '"production"',
-		[STYLES_DEFINE]: JSON.stringify(css),
 	},
-	...clientWrapper(pkg.name),
+	...clientWrapper(pkg.name, css),
 	logLevel: "info",
 });
 

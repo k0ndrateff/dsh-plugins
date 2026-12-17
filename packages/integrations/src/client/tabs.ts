@@ -8,8 +8,8 @@
  * current belongs to the registration that reads it.
  */
 
-import type { StoredEntry } from "@deepseek-ai/dsh-client-ui-slots";
-import { resolveSlotLabel } from "@deepseek-ai/dsh-client-ui-slots";
+import type { StoredEntry } from "@deepseek-ai/dsh-client-ui-slots/client";
+import { resolveSlotLabel } from "@deepseek-ai/dsh-client-ui-slots/client";
 
 /** One tab: what it is called, and the key its panel is dispatched by. */
 export interface IntegrationTab {

@@ -21,22 +21,22 @@ import { OrganizationFacts } from "../src/host/store/organization";
 import { issueIdOf, presentTool } from "../src/host/tools/present";
 import { withWriteInstruction } from "../src/host/tools/write-instruction";
 
-/** One call the fake bridge was asked to make. */
+/** One call the fake mcp was asked to make. */
 interface Call {
 	readonly name: string;
 	readonly args: Record<string, unknown>;
 }
 
-/** A bridge that answers from a script, and records what it was asked. */
+/** A mcp that answers from a script, and records what it was asked. */
 function fakeBridge(answer: (call: Call) => unknown): {
-	bridge: McpBridge;
+	mcp: McpBridge;
 	calls: Call[];
 } {
 	const calls: Call[] = [];
 
 	return {
 		calls,
-		bridge: {
+		mcp: {
 			callTool: async (name: string, args: Record<string, unknown>) => {
 				const call = { name, args };
 				calls.push(call);
@@ -140,9 +140,9 @@ describe("an issue id", () => {
 
 describe("sentry_present", () => {
 	test("the card names the organization and the limit the search read", async () => {
-		const { bridge, calls } = fakeBridge(() => text(SEARCH_DOC));
+		const { mcp, calls } = fakeBridge(() => text(SEARCH_DOC));
 		const definition = presentTool.create({
-			bridge,
+			mcp,
 			state: twoOrganizations(),
 		});
 		const value = (await definition.execute(
@@ -162,9 +162,9 @@ describe("sentry_present", () => {
 	});
 
 	test("an id is accepted as the URL a user copies", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE_DOC));
+		const { mcp, calls } = fakeBridge(() => text(ISSUE_DOC));
 		const definition = presentTool.create({
-			bridge,
+			mcp,
 			state: twoOrganizations(),
 		});
 
@@ -177,9 +177,9 @@ describe("sentry_present", () => {
 	});
 
 	test("a second organization is used when the call names it", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE_DOC));
+		const { mcp, calls } = fakeBridge(() => text(ISSUE_DOC));
 		const definition = presentTool.create({
-			bridge,
+			mcp,
 			state: twoOrganizations(),
 		});
 		const value = (await definition.execute(
@@ -192,9 +192,9 @@ describe("sentry_present", () => {
 	});
 
 	test("the layout description is the one the shared card implements", async () => {
-		const { bridge } = fakeBridge(() => text(ISSUE_DOC));
+		const { mcp } = fakeBridge(() => text(ISSUE_DOC));
 		const definition: ToolDefinition = presentTool.create({
-			bridge,
+			mcp,
 			state: twoOrganizations(),
 		});
 		const layout = (
@@ -210,8 +210,8 @@ describe("sentry_present", () => {
 
 describe("the panel", () => {
 	test("an explicit organization is used for the read and its URL", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE_DOC));
-		const panel = new PanelApi({ bridge, state: twoOrganizations() });
+		const { mcp, calls } = fakeBridge(() => text(ISSUE_DOC));
+		const panel = new PanelApi({ mcp, state: twoOrganizations() });
 		const loaded = await panel.issue("CHECKOUT-13P", "other");
 
 		expect(calls[0]?.args.organizationSlug).toBe("other");
@@ -220,8 +220,8 @@ describe("the panel", () => {
 	});
 
 	test("a write carries the organization the panel was opened on", async () => {
-		const { bridge, calls } = fakeBridge(() => text(ISSUE_DOC));
-		const panel = new PanelApi({ bridge, state: twoOrganizations() });
+		const { mcp, calls } = fakeBridge(() => text(ISSUE_DOC));
+		const panel = new PanelApi({ mcp, state: twoOrganizations() });
 
 		await panel.setStatus("CHECKOUT-13P", "resolved", undefined, "other");
 
@@ -231,11 +231,11 @@ describe("the panel", () => {
 	});
 
 	test("the default organization is switched without signing out, and remembered", async () => {
-		const { bridge } = fakeBridge(() => text(ISSUE_DOC));
+		const { mcp } = fakeBridge(() => text(ISSUE_DOC));
 		const remembered: Record<string, unknown>[] = [];
 		const state = twoOrganizations();
 		const panel = new PanelApi({
-			bridge,
+			mcp,
 			state,
 			store: {
 				remember: async (patch: Record<string, unknown>) => {
@@ -251,8 +251,8 @@ describe("the panel", () => {
 	});
 
 	test("an unknown organization is refused, not silently replaced", async () => {
-		const { bridge } = fakeBridge(() => text(ISSUE_DOC));
-		const panel = new PanelApi({ bridge, state: twoOrganizations() });
+		const { mcp } = fakeBridge(() => text(ISSUE_DOC));
+		const panel = new PanelApi({ mcp, state: twoOrganizations() });
 
 		let failure = "";
 		try {

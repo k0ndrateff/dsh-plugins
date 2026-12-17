@@ -25,7 +25,7 @@ import { presentTool } from "../src/host/tools/present";
 /** How long the whole live check may take. */
 const TIMEOUT_MS = 60_000;
 
-/** A harness context with just enough surface for the bridge and its logger. */
+/** A harness context with just enough surface for the mcp and its logger. */
 function harness(): Context {
 	const published: string[] = [];
 
@@ -52,7 +52,7 @@ const config: FigmaConfig = {
 
 const profile = profileOf(config);
 const ctx = harness();
-const bridge = new McpBridge({
+const mcp = new McpBridge({
 	profile,
 	clientInfo: { name: "dsh-figma-dry-run", version: "0.1.0" },
 });
@@ -63,7 +63,7 @@ run(
 	"the Figma Dev Mode MCP server",
 	async () => {
 		const ready = await Promise.race([
-			bridge.ensure(ctx),
+			mcp.ensure(ctx),
 			new Promise<boolean>((resolve) => {
 				setTimeout(() => resolve(false), TIMEOUT_MS);
 			}),
@@ -71,13 +71,13 @@ run(
 
 		if (!ready) {
 			console.log(
-				`  skip  the Figma Dev Mode MCP server did not answer at ${config.endpoint}: ${bridge.lastFailure ?? "timed out"}`,
+				`  skip  the Figma Dev Mode MCP server did not answer at ${config.endpoint}: ${mcp.lastFailure ?? "timed out"}`,
 			);
 			console.log("\n0/0 checks run (the desktop app is not running)");
 			return;
 		}
 
-		const names = [...bridge.toolNames];
+		const names = [...mcp.toolNames];
 
 		expect(
 			names.length > 0,
@@ -96,10 +96,10 @@ run(
 			).toBe(true);
 		}
 
-		const panel = new PanelApi({ bridge, ctx });
+		const panel = new PanelApi({ mcp, ctx });
 
 		/** The answer to `get_metadata` with no node, as the server words it. */
-		const listing = await bridge.callTool("get_metadata", {});
+		const listing = await mcp.callTool("get_metadata", {});
 		const listingText = (listing.content ?? [])
 			.filter((block) => block.type === "text")
 			.map((block) => (block.type === "text" ? block.text : ""))
@@ -177,7 +177,7 @@ run(
 			"the card carries the same node",
 		).toBe(true);
 
-		await bridge.drop();
+		await mcp.drop();
 	},
 	120_000,
 );

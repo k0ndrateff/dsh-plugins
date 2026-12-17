@@ -44,7 +44,6 @@ works everywhere; it is kept in the harness credential store under
 - id: gitlab
   config:
     endpoint: https://gitlab.com
-    debug: false
 ```
 
 `endpoint` is the instance root; calls are made under its `/api/v4`.

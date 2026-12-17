@@ -1,6 +1,6 @@
 {
 	"name": "dsh-devkit-plugin",
-	"version": "0.3.0",
+	"version": "0.5.0",
 	"type": "module",
 	"description": "Project-owned checks for DeepSeek Harness: named recipes for lint, typecheck, tests and build, run as one tool and shown as a card",
 	"license": "MIT",
@@ -16,7 +16,8 @@
 		"lib",
 		"cordis.patch.yml",
 		"icon.svg",
-		"locale/*.json"
+		"locale/*.json",
+		"docs"
 	],
 	"dsh": {
 		"bundle": {
@@ -33,7 +34,7 @@
 		}
 	},
 	"engines": {
-		"dsh": ">=0.2.0 <0.3.0"
+		"dsh": "^0.3.0-rc.3"
 	},
 	"scripts": {
 		"build": "node build.mjs",
@@ -46,16 +47,16 @@
 		"@vanilla-extract/css": "^1.21.3"
 	},
 	"peerDependencies": {
-		"@deepseek-ai/cordis": "~4.0.5",
-		"@deepseek-ai/dsh-commands": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-fs": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-shell": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-tools": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-working-directory": "0.2.1-rc.2"
+		"@deepseek-ai/cordis": "~4.2.1",
+		"@deepseek-ai/dsh-commands": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-fs": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-shell": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-tools": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-working-directory": "0.3.0-rc.3"
 	},
 	"devDependencies": {
-		"dsh-integration-ui": "^0.3.0",
-		"dsh-plugin-build": "^0.2.0"
+		"dsh-integration-ui": "^0.5.0",
+		"dsh-plugin-build": "^0.4.0"
 	},
 	"publishConfig": {
 		"access": "public"

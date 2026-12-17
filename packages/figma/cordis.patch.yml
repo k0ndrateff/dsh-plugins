@@ -15,5 +15,3 @@
         # port while it is running. It needs no credential: it answers whoever
         # is on the machine.
         endpoint: http://127.0.0.1:3845/mcp
-        # Set true to log the raw MCP payloads of every tool result.
-        debug: false

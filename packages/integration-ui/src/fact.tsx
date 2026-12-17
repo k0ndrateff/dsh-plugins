@@ -14,8 +14,8 @@
  * `Facts` draws the grid; `Chip` is one coloured value, optionally named.
  */
 
-import type { TagTone } from "@deepseek-ai/dsh-client-ui-primitives";
-import { Tag } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { TagTone } from "@deepseek-ai/dsh-client-ui-primitives/client";
+import { Tag } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { Fragment, type ReactNode } from "react";
 import * as styles from "./styles/styles.css";
 

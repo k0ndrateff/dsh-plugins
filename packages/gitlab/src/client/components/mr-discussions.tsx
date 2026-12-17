@@ -21,7 +21,7 @@ import {
 	SegmentedControl,
 	type SegmentedControlOption,
 	Tag,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { PanelActions } from "dsh-integration-ui";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";

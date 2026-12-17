@@ -10,7 +10,7 @@
  */
 
 import type {} from "@deepseek-ai/dsh-client-ui-chat/client";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { type ReactNode, useState } from "react";
 import * as styles from "../styles/styles.css";
 import type { PresentationType } from "./definition";

@@ -1,6 +1,6 @@
 {
 	"name": "dsh-gitlab-plugin",
-	"version": "0.4.2",
+	"version": "0.6.0",
 	"type": "module",
 	"description": "Merge requests, review threads and pipelines for DeepSeek Harness, over GitLab's REST API with a personal access token",
 	"license": "MIT",
@@ -16,7 +16,8 @@
 		"lib",
 		"cordis.patch.yml",
 		"icon.svg",
-		"locale/*.json"
+		"locale/*.json",
+		"docs"
 	],
 	"dsh": {
 		"bundle": {
@@ -35,7 +36,7 @@
 		}
 	},
 	"engines": {
-		"dsh": ">=0.2.0 <0.3.0"
+		"dsh": "^0.3.0-rc.3"
 	},
 	"scripts": {
 		"build": "node build.mjs",
@@ -48,17 +49,18 @@
 		"@vanilla-extract/css": "^1.21.3"
 	},
 	"peerDependencies": {
-		"@deepseek-ai/cordis": "~4.0.5",
-		"@deepseek-ai/dsh-authorization": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-commands": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-credentials": "0.2.1-rc.2",
-		"@deepseek-ai/dsh-tools": "0.2.1-rc.2"
+		"@deepseek-ai/cordis": "~4.2.1",
+		"@deepseek-ai/dsh-authorization": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-client-ui-connector-account": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-commands": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-credentials": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-tools": "0.3.0-rc.3"
 	},
 	"devDependencies": {
-		"dsh-integration-host": "^0.5.0",
-		"dsh-integration-ui": "^0.3.2",
-		"dsh-mcp-oauth": "^0.3.0",
-		"dsh-plugin-build": "^0.2.1"
+		"dsh-integration-host": "^0.7.0",
+		"dsh-integration-ui": "^0.5.0",
+		"dsh-mcp-oauth": "^0.5.0",
+		"dsh-plugin-build": "^0.4.0"
 	},
 	"publishConfig": {
 		"access": "public"

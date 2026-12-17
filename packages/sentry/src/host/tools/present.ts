@@ -13,9 +13,9 @@
  */
 
 import type { ToolDefinition } from "@deepseek-ai/dsh-tools";
-import type { RuntimeState } from "dsh-integration-host";
+import type { McpCaller, RuntimeState } from "dsh-integration-host";
 import { nonEmptyString } from "dsh-integration-host/shape";
-import { type JsonValue, type McpBridge, mcpText } from "dsh-mcp-oauth";
+import { type JsonValue, mcpText } from "dsh-mcp-oauth";
 import type {
 	IssueCard,
 	PresentationLayout,
@@ -59,7 +59,7 @@ export const issueIdOf = (value: string): string => {
 
 /** What the tool needs from the plugin. */
 export interface PresentDeps {
-	readonly bridge: McpBridge;
+	readonly mcp: McpCaller;
 	readonly state: RuntimeState<OrganizationFacts>;
 }
 
@@ -303,7 +303,7 @@ class PresentTool {
 		if (args.query !== undefined) {
 			limit = args.limit ?? DEFAULT_LIMIT;
 
-			const value = await deps.bridge.callTool(SEARCH_TOOL, {
+			const value = await deps.mcp.callTool(SEARCH_TOOL, {
 				organizationSlug: organization,
 				query: args.query,
 				limit,
@@ -323,7 +323,7 @@ class PresentTool {
 
 		for (const id of args.issues) {
 			try {
-				const value = await deps.bridge.callTool(RESOURCE_TOOL, {
+				const value = await deps.mcp.callTool(RESOURCE_TOOL, {
 					organizationSlug: organization,
 					resourceType: "issue",
 					resourceId: id,

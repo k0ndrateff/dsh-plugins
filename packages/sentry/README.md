@@ -31,6 +31,4 @@ reads that document rather than a JSON payload.
 - id: sentry
   config:
     endpoint: https://mcp.sentry.dev/mcp
-    redirectPort: 8144
-    debug: false
 ```

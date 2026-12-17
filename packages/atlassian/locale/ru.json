@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "Atlassian (Jira и Confluence)",
+		"description": "Jira и Confluence в DeepSeek Harness: поиск, чтение и создание задач и чтение страниц через собственные инструменты Atlassian.",
+		"detail": "docs/DETAIL.ru.md"
+	}
+}

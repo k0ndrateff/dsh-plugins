@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "Atlassian (Jira 和 Confluence)",
+		"description": "在 DeepSeek Harness 中使用 Atlassian 自己的工具搜索、读取和创建 Jira 问题，以及读取 Confluence 页面。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

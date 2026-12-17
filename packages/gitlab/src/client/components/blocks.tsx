@@ -5,8 +5,8 @@
  * three things each tab would otherwise spell for itself.
  */
 
-import type { MarkdownLabels } from "@deepseek-ai/dsh-client-ui-primitives";
-import { MarkdownText } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { MarkdownLabels } from "@deepseek-ai/dsh-client-ui-primitives/client";
+import { MarkdownText } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import type { PanelPerson } from "../../shared/panel";
 import * as styles from "../styles/styles.css";

@@ -21,8 +21,8 @@ await buildPlugin(import.meta.url);
 
 It builds the host half as an ESM bundle for Cordis and the browser half as the
 classic script the Web Client's module loader expects, compiles the plugin's
-vanilla-extract stylesheet and inlines it as `__DSH_STYLES__`, and leaves the
-harness packages it shares with the running installation external. A package with
-no `src/client` is built host-only.
+vanilla-extract stylesheet and registers it as module metadata
+(`meta.stylesheets`), and leaves the harness packages it shares with the running
+installation external. A package with no `src/client` is built host-only.
 
 Built from the package with `bun run build`, or `bun run watch`.

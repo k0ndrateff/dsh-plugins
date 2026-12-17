@@ -1,6 +1,7 @@
 {
 	"meta": {
 		"title": "Developer Kit",
-		"description": "Your project's own lint, typecheck, test and build recipes as one tool in DeepSeek Harness."
+		"description": "Your project's own lint, typecheck, test and build recipes as one tool in DeepSeek Harness.",
+		"detail": "docs/DETAIL.md"
 	}
 }

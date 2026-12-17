@@ -1,7 +1,9 @@
 # dsh-mcp-oauth
 
-OAuth for MCP servers, and the authenticated bridge — the part DeepSeek Harness
-does not have, which is why an integration has to bring it.
+Shared MCP payload helpers and the legacy OAuth bridge. DeepSeek Harness 0.3 has
+its own OAuth-capable MCP client, manager and account registry, and the
+integrations use those; this package remains for its helpers and for older
+consumers.
 
 Part of **[DeepSeek Harness Plugins](https://github.com/k0ndrateff/dsh-plugins)**
 by [@k0ndrateff](https://github.com/k0ndrateff) — Jira, Confluence, Sentry, GitLab
@@ -15,6 +17,11 @@ Sentry, GitLab or Figma, install `dsh-atlassian-plugin`, `dsh-sentry-plugin`,
 `dsh-gitlab-plugin` or `dsh-figma-plugin` — each already bundles this one.
 
 ## What it carries
+
+The current integrations import only the payload readers, logging and tool-name
+helpers. The OAuth flow and `McpBridge` below are legacy: they predate the
+harness's `dsh-mcp-client` OAuth and are not used by Atlassian, Sentry, Figma or
+GitLab any more.
 
 - RFC 9728 protected-resource discovery and RFC 8414 authorization-server metadata
 - RFC 7591 dynamic client registration, with the client-authentication method the

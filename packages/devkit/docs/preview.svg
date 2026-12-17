@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="devkit preview">
+  <rect width="640" height="300" rx="28" fill="#eaf7f2"/>
+  <rect x="58" y="92" width="116" height="116" rx="28" fill="#ffffff" stroke="#d8e1ee" stroke-width="2"/>
+  <svg x="82" y="116" width="68" height="68" aria-hidden="true" viewBox="0 0 36 36">
+  <path d="M13.5 13.4H12.3A2.8 2.8 0 0 0 9.5 16.2V24.2A2.8 2.8 0 0 0 12.3 27H23.7A2.8 2.8 0 0 0 26.5 24.2V16.2A2.8 2.8 0 0 0 23.7 13.4H22.5" stroke="url(#dsh-devkit-a)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="13.5" y="9" width="9" height="4.4" rx="2.2" stroke="url(#dsh-devkit-a)" stroke-width="3"/>
+  <path d="M13.9 19.5 17.1 22.7 22.1 17.7" stroke="url(#dsh-devkit-a)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="dsh-devkit-a" x1="8" y1="7" x2="28" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF"/>
+      <stop offset="1" stop-color="#4A65E8"/>
+    </linearGradient>
+  </defs>
+</svg>
+  <rect x="224" y="58" width="360" height="184" rx="18" fill="#ffffff" stroke="#d8e1ee" stroke-width="2"/>
+  <rect x="248" y="82" width="112" height="12" rx="6" fill="#2e9e7a"/>
+  <rect x="248" y="116" width="300" height="10" rx="5" fill="#e3e9f3"/>
+  <rect x="248" y="142" width="250" height="10" rx="5" fill="#e3e9f3"/>
+  <rect x="248" y="168" width="278" height="10" rx="5" fill="#e3e9f3"/>
+  <rect x="248" y="196" width="92" height="24" rx="12" fill="#2e9e7a" opacity="0.2"/>
+  <rect x="350" y="196" width="76" height="24" rx="12" fill="#e3e9f3"/>
+  <circle cx="596" cy="42" r="20" fill="#2e9e7a" opacity="0.12"/>
+  <circle cx="32" cy="256" r="30" fill="#2e9e7a" opacity="0.08"/>
+</svg>

@@ -25,8 +25,8 @@ import {
 	IconGlobeOutlineRegular,
 	StateDot,
 	type StateDotState,
-} from "@deepseek-ai/dsh-client-ui-primitives";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { ReactNode } from "react";
 import type { PanelPhase, PanelState } from "../../shared/panel";
 import { sessionNameOf } from "../../shared/session";

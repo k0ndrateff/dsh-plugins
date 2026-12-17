@@ -57,7 +57,6 @@ export {
 	type IntegrationsTabSpec,
 	registerIntegrationsTab,
 } from "./settings/tab";
-export { installStyles } from "./styles/runtime";
 export {
 	blockArgs,
 	createToolRow,

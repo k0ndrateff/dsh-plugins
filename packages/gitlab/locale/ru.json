@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "GitLab",
+		"description": "Merge request’ы, обсуждения и пайплайны в DeepSeek Harness — через REST API GitLab с личным токеном доступа.",
+		"detail": "docs/DETAIL.ru.md"
+	}
+}

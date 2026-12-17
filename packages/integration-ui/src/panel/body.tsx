@@ -17,9 +17,9 @@ import {
 	MarkdownDelegateProvider,
 	StateDot,
 	TextShimmer,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type {} from "@deepseek-ai/dsh-client-ui-sidebar-right/client";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as styles from "../styles/styles.css";

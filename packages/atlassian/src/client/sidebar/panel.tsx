@@ -14,14 +14,14 @@
  * silent looks the same as a click that was lost.
  */
 
-import type { MarkdownLabels } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { MarkdownLabels } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import {
 	Button,
 	Input,
 	MarkdownText,
 	Menu,
 	type MenuEntry,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import {
 	Chip,
 	createPanelBody,

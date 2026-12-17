@@ -1,6 +1,7 @@
 {
 	"meta": {
 		"title": "Atlassian (Jira & Confluence)",
-		"description": "Jira and Confluence in DeepSeek Harness: search, read and create issues, and read pages, through Atlassian's own tools."
+		"description": "Jira and Confluence in DeepSeek Harness: search, read and create issues, and read pages, through Atlassian's own tools.",
+		"detail": "docs/DETAIL.md"
 	}
 }

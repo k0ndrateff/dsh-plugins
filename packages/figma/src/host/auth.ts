@@ -3,15 +3,18 @@
  *
  * The Figma Dev Mode MCP server runs inside the desktop app and answers whoever
  * is on the machine, so this integration has no credential: there is no browser
- * flow to start and nothing for the user to paste. What is left is the same face
- * `dsh-integration-host` serves the route and the command with — connect, report,
- * and drop — so the settings card and `/figma` read one state and cannot
- * disagree about what "connected" means.
+ * flow to start and nothing for the user to paste. The harness's MCP manager
+ * owns the connection and its tools; this face keeps the operations the settings
+ * card and `/figma` use over that managed server.
  */
 
 import type { Context } from "@deepseek-ai/cordis";
-import type { IntegrationAuthFace, RuntimeState } from "dsh-integration-host";
-import { loggerOf, type McpBridge } from "dsh-mcp-oauth";
+import type {
+	IntegrationAuthFace,
+	ManagedMcp,
+	RuntimeState,
+} from "dsh-integration-host";
+import { loggerOf } from "dsh-mcp-oauth";
 import { CONNECTION_FAILURE, DEV_MODE_HELP } from "../shared/connection";
 import type { FigmaStatus } from "../shared/status";
 import type { FigmaConfig } from "./config";
@@ -23,7 +26,7 @@ const NO_SIGN_IN = `Figma's Dev Mode MCP server needs no sign-in. ${DEV_MODE_HEL
 export interface AuthDeps {
 	readonly ctx: Context;
 	readonly config: FigmaConfig;
-	readonly bridge: McpBridge;
+	readonly mcp: ManagedMcp;
 	readonly state: RuntimeState;
 }
 
@@ -42,11 +45,11 @@ export class FigmaAuth implements IntegrationAuthFace<FigmaStatus> {
 		return { status: "unavailable" as const };
 	}
 
-	/** Disconnect: withdraw the published tools until the next connect. */
+	/** Disconnect: withdraw the managed tools until the next connect. */
 	async signOut(): Promise<void> {
-		const { bridge, state } = this.deps;
+		const { mcp, state } = this.deps;
 
-		await bridge.drop();
+		mcp.unregister();
 
 		state.notice = undefined;
 		state.error = undefined;
@@ -54,18 +57,55 @@ export class FigmaAuth implements IntegrationAuthFace<FigmaStatus> {
 
 	/**
 	 * Reach the Dev Mode server and publish its tools.
-	 * @returns whether the connection is usable.
+	 * @returns whether the connection is usable when the attempt settles.
 	 */
 	async connect(): Promise<boolean> {
-		const { bridge, state } = this.deps;
-		const ready = await bridge.ensure(this.deps.ctx);
+		const { ctx, mcp, state } = this.deps;
+
+		mcp.resume();
+
+		if (mcp.status?.state === "failed") {
+			try {
+				await ctx.mcpManager.restart(mcp.server);
+			} catch (error) {
+				state.error = error instanceof Error ? error.message : String(error);
+				loggerOf(ctx).warn("[figma] could not restart MCP: %s", state.error);
+
+				return false;
+			}
+		}
+
+		const deadline = Date.now() + 35_000;
+
+		while (Date.now() < deadline) {
+			const status = mcp.status;
+
+			if (status?.state === "connected") {
+				state.error = undefined;
+				state.notice = undefined;
+
+				return true;
+			}
+
+			if (status === undefined) break;
+			if (status.state === "connecting" && status.attempt === 0) {
+				await new Promise((resolve) => {
+					setTimeout(resolve, 100);
+				});
+				continue;
+			}
+
+			break;
+		}
+
+		const ready = mcp.isConnected;
 
 		// The transport's own words are for the log; the card says what the person
 		// can act on, which is almost always "open the app".
-		if (!ready && bridge.lastFailure !== undefined)
-			loggerOf(this.deps.ctx).warn(
+		if (!ready && mcp.lastFailure !== undefined)
+			loggerOf(ctx).warn(
 				"[figma] Dev Mode MCP unavailable: %s",
-				bridge.lastFailure,
+				mcp.lastFailure,
 			);
 
 		state.error = ready ? undefined : CONNECTION_FAILURE;
@@ -83,17 +123,18 @@ export class FigmaAuth implements IntegrationAuthFace<FigmaStatus> {
 	 * exactly what makes its tools usable.
 	 */
 	async getStatus(): Promise<FigmaStatus> {
-		const { state, config, bridge } = this.deps;
+		const { state, config, mcp } = this.deps;
+		const connected = mcp.isConnected;
 
 		return {
-			signedIn: bridge.isConnected,
+			signedIn: connected,
 			inFlight: false,
 			expiresAt: null,
 			scope: null,
 			notice: state.notice ?? null,
-			error: state.error ?? null,
-			connected: bridge.isConnected,
-			tools: [...bridge.toolNames],
+			error: state.error ?? mcp.lastFailure ?? null,
+			connected,
+			tools: [...mcp.toolNames],
 			endpoint: config.endpoint,
 		};
 	}

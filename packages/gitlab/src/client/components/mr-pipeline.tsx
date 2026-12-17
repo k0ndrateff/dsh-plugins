@@ -11,7 +11,11 @@
  * so the click lands on the log rather than on a list to search through.
  */
 
-import { Button, StateDot, Tag } from "@deepseek-ai/dsh-client-ui-primitives";
+import {
+	Button,
+	StateDot,
+	Tag,
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readJobLog } from "../../shared/ansi";

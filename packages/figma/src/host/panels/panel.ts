@@ -9,7 +9,8 @@
  */
 
 import type { Context } from "@deepseek-ai/cordis";
-import { errorText, loggerOf, type McpBridge } from "dsh-mcp-oauth";
+import type { McpCaller } from "dsh-integration-host";
+import { errorText, loggerOf } from "dsh-mcp-oauth";
 import type { NodePanel, PanelTarget } from "../../shared/panel";
 import { humanFigmaError, reasonOf } from "../errors";
 import {
@@ -34,7 +35,7 @@ const NOTHING_SELECTED =
 
 /** What the panel needs from the plugin. */
 export interface PanelDeps {
-	readonly bridge: McpBridge;
+	readonly mcp: McpCaller;
 	readonly ctx: Context;
 }
 
@@ -144,7 +145,7 @@ export class PanelApi {
 		args: Record<string, unknown>,
 	): Promise<unknown> {
 		try {
-			return await this.deps.bridge.callTool(name, args);
+			return await this.deps.mcp.callTool(name, args);
 		} catch (error) {
 			loggerOf(this.deps.ctx).warn(
 				"[figma] %s failed: %s",

@@ -13,6 +13,7 @@
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Context } from "@deepseek-ai/cordis";
+import type {} from "@deepseek-ai/dsh-host-webserver";
 import { errorText } from "dsh-mcp-oauth";
 import type { IntegrationAuthFace } from "./auth";
 import {
@@ -23,15 +24,6 @@ import {
 
 /** Longest write body any integration's route accepts, in bytes. */
 const MAX_BODY_BYTES = 8 * 1024;
-
-/** Mount a route the web server can serve. */
-export interface RouteHost {
-	register(route: {
-		kind: "exact" | "prefix";
-		path: string;
-		handler: (request: IncomingMessage, response: ServerResponse) => void;
-	}): () => void;
-}
 
 /** One integration's route, as the shared mount takes it. */
 export interface MountSpec {
@@ -58,16 +50,13 @@ export interface MountSpec {
  */
 export function mountIntegrationRoute(ctx: Context, spec: MountSpec): void {
 	ctx.inject(["webServer"], (scoped) => {
-		const webServer = (scoped as { get: (name: string) => unknown }).get(
-			"webServer",
-		) as RouteHost;
-
 		scoped.effect(
 			() =>
-				webServer.register({
+				scoped.webServer.register({
 					kind: "prefix",
 					path: spec.prefix,
 					handler: spec.handler,
+					auth: "required",
 				}),
 			`${spec.prefix}: route`,
 		);

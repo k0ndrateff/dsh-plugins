@@ -34,5 +34,4 @@ instead of asking for one. The desktop app has to be running.
 - id: figma
   config:
     endpoint: http://127.0.0.1:3845/mcp
-    debug: false
 ```

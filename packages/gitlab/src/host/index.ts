@@ -18,6 +18,7 @@
  */
 
 import type { Context } from "@deepseek-ai/cordis";
+import type {} from "@deepseek-ai/dsh-client-ui-connector-account";
 // Each of these brings a service declaration into this program: `ctx.tools`,
 // `ctx.credentials`, and `ctx.commands` are declared by the packages that own
 // them, not by cordis itself.
@@ -29,6 +30,11 @@ import type { GitLabAccount } from "./account";
 import { GitLabApi } from "./api";
 import { GitLabAuth } from "./auth";
 import { type ConfigInput, PLUGIN_NAME, resolveConfig } from "./config";
+import {
+	GITLAB_ACCOUNT_COPY,
+	GitLabAccountSource,
+	presentGitLabAccount,
+} from "./connector-account";
 import { PanelApi } from "./panels/panel";
 import { ReviewService } from "./review";
 import { COMMAND_NAME, createCommandHandler } from "./surface/command";
@@ -60,6 +66,25 @@ export function apply(ctx: Context, configInput?: ConfigInput): void {
 	const auth = new GitLabAuth({ ctx, config, api, token, state });
 	const panel = new PanelApi({ api, state, ctx });
 	const review = new ReviewService(api);
+	const account = new GitLabAccountSource(auth);
+
+	ctx.inject(["connectorAccounts"], (scoped) => {
+		scoped.effect(
+			() =>
+				scoped.connectorAccounts.register({
+					key: "gitlab",
+					packageName: "dsh-gitlab-plugin",
+					source: account,
+					operations: [
+						{ kind: "check", notice: "GitLab connection checked." },
+						{ kind: "sign-out", notice: "Signed out of GitLab." },
+					],
+					copy: GITLAB_ACCOUNT_COPY,
+					present: presentGitLabAccount,
+				}),
+			"gitlab: connector account",
+		);
+	});
 
 	// The command registration belongs to this plugin's Cordis fiber, so it is
 	// withdrawn with the plugin.

@@ -16,8 +16,3 @@
         # and scope vocabulary (sign in again after switching — tokens are per
         # resource).
         endpoint: https://mcp.atlassian.com/v1/mcp
-        # Loopback port for the OAuth redirect (http://127.0.0.1:<port>/callback).
-        # The next free port is used when this one is taken.
-        redirectPort: 8143
-        # Set true to log the raw MCP payloads of every Atlassian tool result.
-        debug: false

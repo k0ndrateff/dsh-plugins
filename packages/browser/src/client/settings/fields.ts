@@ -9,7 +9,7 @@
  * the schema only accepts two of.
  */
 
-import type { SettingsFieldSpec } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { SettingsFieldSpec } from "@deepseek-ai/dsh-client-ui-primitives/client";
 
 /** One field's write: a value, or the clearing that re-inherits the default. */
 const clear = { kind: "clear" } as const;

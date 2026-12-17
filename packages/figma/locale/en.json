@@ -1,6 +1,7 @@
 {
 	"meta": {
 		"title": "Figma",
-		"description": "A design frame, its variables and its Code Connect mapping in DeepSeek Harness, from the local Figma Dev Mode server."
+		"description": "A design frame, its variables and its Code Connect mapping in DeepSeek Harness, from the local Figma Dev Mode server.",
+		"detail": "docs/DETAIL.md"
 	}
 }

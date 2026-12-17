@@ -1,6 +1,6 @@
 {
 	"name": "dsh-integration-host",
-	"version": "0.5.0",
+	"version": "0.7.0",
 	"type": "module",
 	"description": "The host-half shell the integrations of k0ndrateff/dsh-plugins share — a library, not a plugin",
 	"license": "MIT",
@@ -30,11 +30,16 @@
 		"prepack": "bun run build"
 	},
 	"dependencies": {
-		"dsh-mcp-oauth": "^0.3.0"
+		"dsh-mcp-oauth": "^0.5.0"
 	},
 	"peerDependencies": {
-		"@deepseek-ai/cordis": "~4.0.5",
-		"@deepseek-ai/dsh-authorization": "0.2.1-rc.2"
+		"@deepseek-ai/cordis": "~4.2.1",
+		"@deepseek-ai/dsh-authorization": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-credentials": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-host-webserver": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-llm": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-mcp-manager": "0.3.0-rc.3",
+		"@deepseek-ai/dsh-tools": "0.3.0-rc.3"
 	},
 	"publishConfig": {
 		"access": "public"

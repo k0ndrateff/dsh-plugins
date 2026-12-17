@@ -13,7 +13,7 @@
  * pretending either is applicable.
  */
 
-import { Button } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { Chip, Facts, type PanelActions } from "dsh-integration-ui";
 import type { ReactNode } from "react";
 import type {

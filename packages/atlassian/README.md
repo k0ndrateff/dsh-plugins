@@ -33,9 +33,8 @@ The bundle inserts one row; override it in the profile's `cordis.patch.yml`:
 - id: atlassian
   config:
     endpoint: https://mcp.atlassian.com/v1/mcp
-    redirectPort: 8143
-    debug: false
 ```
 
-`redirectPort` is the first loopback port tried for the OAuth callback; the next
-free port is used if it is taken. `debug` logs the raw payload of every tool result.
+Atlassian now signs in through the harness's MCP OAuth flow. The old
+`redirectPort` and `debug` fields are accepted for existing profiles but are no
+longer used.

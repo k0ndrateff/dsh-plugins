@@ -19,8 +19,8 @@
  * opens site A's issue.
  */
 
-import type { RuntimeState } from "dsh-integration-host";
-import type { GrantStore, McpBridge } from "dsh-mcp-oauth";
+import type { McpCaller, RuntimeState } from "dsh-integration-host";
+import type { GrantStore } from "dsh-mcp-oauth";
 import { asRecord, mcpJson, pickNumber, pickString } from "dsh-mcp-oauth";
 import type {
 	IssuePanel,
@@ -39,7 +39,7 @@ const COMMENT_LIMIT = 25;
 const PEOPLE_LIMIT = 8;
 
 export interface PanelDeps {
-	readonly bridge: McpBridge;
+	readonly mcp: McpCaller;
 	readonly state: RuntimeState<SiteFacts>;
 	/** Where a selected default site is remembered, when the host passes it. */
 	readonly store?: Pick<GrantStore, "remember">;
@@ -90,13 +90,13 @@ export class PanelApi {
 		// (a workflow the token cannot read): the issue is what matters, and the
 		// failure is carried along so the panel can say the list is missing.
 		const [detail, workflow] = await Promise.all([
-			this.deps.bridge.callTool("getJiraIssue", {
+			this.deps.mcp.callTool("getJiraIssue", {
 				cloudId: site.cloudId,
 				issueIdOrKey: key,
 				fields: [...this.ISSUE_FIELDS, "comment"],
 				responseContentFormat: "markdown",
 			}),
-			this.deps.bridge
+			this.deps.mcp
 				.callTool("getTransitionsForJiraIssue", {
 					cloudId: site.cloudId,
 					issueIdOrKey: key,
@@ -158,12 +158,12 @@ export class PanelApi {
 		const site = this.site(cloudId);
 
 		const [detail, comments] = await Promise.all([
-			this.deps.bridge.callTool("getConfluencePage", {
+			this.deps.mcp.callTool("getConfluencePage", {
 				cloudId: site.cloudId,
 				pageId: id,
 				contentFormat: "markdown",
 			}),
-			this.deps.bridge
+			this.deps.mcp
 				.callTool("getConfluencePageFooterComments", {
 					cloudId: site.cloudId,
 					pageId: id,
@@ -201,7 +201,7 @@ export class PanelApi {
 
 	/** People the site matches to one search string. */
 	people = async (query: string, cloudId?: string): Promise<PanelPerson[]> => {
-		const value = await this.deps.bridge.callTool("lookupJiraAccountId", {
+		const value = await this.deps.mcp.callTool("lookupJiraAccountId", {
 			cloudId: this.site(cloudId).cloudId,
 			searchString: query,
 			showAvatar: false,
@@ -228,7 +228,7 @@ export class PanelApi {
 	 * @returns the reader, or undefined when the answer names no account.
 	 */
 	me = async (): Promise<PanelPerson | undefined> => {
-		const value = await this.deps.bridge.callTool("atlassianUserInfo", {});
+		const value = await this.deps.mcp.callTool("atlassianUserInfo", {});
 
 		return this.personIn(value);
 	};
@@ -239,7 +239,7 @@ export class PanelApi {
 		transitionId: string,
 		cloudId?: string,
 	): Promise<void> => {
-		await this.deps.bridge.callTool("transitionJiraIssue", {
+		await this.deps.mcp.callTool("transitionJiraIssue", {
 			cloudId: this.site(cloudId).cloudId,
 			issueIdOrKey: key,
 			transition: { id: transitionId },
@@ -252,7 +252,7 @@ export class PanelApi {
 		accountId: string | null,
 		cloudId?: string,
 	): Promise<void> => {
-		await this.deps.bridge.callTool("editJiraIssue", {
+		await this.deps.mcp.callTool("editJiraIssue", {
 			cloudId: this.site(cloudId).cloudId,
 			issueIdOrKey: key,
 			fields: { assignee: accountId === null ? null : { accountId } },

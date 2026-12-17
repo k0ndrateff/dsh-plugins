@@ -23,20 +23,20 @@ import { createApiHandler, ROUTE_PREFIX } from "../src/host/surface/http";
 import { presentTool } from "../src/host/tools/present";
 import type { FigmaStatus } from "../src/shared/status";
 
-/** One tool call the fake bridge was asked to make. */
+/** One tool call the fake mcp was asked to make. */
 interface Call {
 	readonly name: string;
 	readonly args: Readonly<Record<string, unknown>>;
 }
 
-/** A bridge that answers from a script, and records what it was asked. */
+/** A mcp that answers from a script, and records what it was asked. */
 function fakeBridge(answer: (call: Call) => unknown): {
-	bridge: McpBridge;
+	mcp: McpBridge;
 	calls: Call[];
 } {
 	const calls: Call[] = [];
 
-	const bridge = {
+	const mcp = {
 		callTool: async (
 			name: string,
 			args: Record<string, unknown>,
@@ -48,7 +48,7 @@ function fakeBridge(answer: (call: Call) => unknown): {
 		},
 	} as unknown as McpBridge;
 
-	return { bridge, calls };
+	return { mcp, calls };
 }
 
 /** A host context with just enough surface for the panel's logger. */
@@ -134,8 +134,8 @@ function metaOf(
 
 test("the panel's document", async () => {
 	{
-		const { bridge, calls } = fakeBridge(serverAnswer);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const { mcp, calls } = fakeBridge(serverAnswer);
+		const panel = new PanelApi({ mcp, ctx: context });
 		const document = await panel.node({ node: "960:6938" });
 
 		expect(
@@ -173,8 +173,8 @@ test("the panel's document", async () => {
 	}
 
 	{
-		const { bridge, calls } = fakeBridge(serverAnswer);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const { mcp, calls } = fakeBridge(serverAnswer);
+		const panel = new PanelApi({ mcp, ctx: context });
 		const document = await panel.node({});
 
 		expect(
@@ -186,11 +186,11 @@ test("the panel's document", async () => {
 	}
 
 	{
-		const { bridge } = fakeBridge(() => ({
+		const { mcp } = fakeBridge(() => ({
 			content: [{ type: "text", text: "Nothing is selected" }],
 			isError: true,
 		}));
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 
 		let message = "";
 		try {
@@ -206,12 +206,12 @@ test("the panel's document", async () => {
 	}
 
 	{
-		const { bridge } = fakeBridge((call) =>
+		const { mcp } = fakeBridge((call) =>
 			call.name === "get_metadata"
 				? { content: [{ type: "text", text: "No such node" }], isError: true }
 				: serverAnswer(call),
 		);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 
 		let message = "";
 		try {
@@ -227,7 +227,7 @@ test("the panel's document", async () => {
 	}
 
 	{
-		const { bridge } = fakeBridge((call) => {
+		const { mcp } = fakeBridge((call) => {
 			if (
 				call.name === "get_variable_defs" ||
 				call.name === "get_code_connect_map"
@@ -236,7 +236,7 @@ test("the panel's document", async () => {
 
 			return serverAnswer(call);
 		});
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 		const document = await panel.node({ node: "960:6938" });
 
 		expect(
@@ -247,8 +247,8 @@ test("the panel's document", async () => {
 });
 test("the picture", async () => {
 	{
-		const { bridge } = fakeBridge(serverAnswer);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const { mcp } = fakeBridge(serverAnswer);
+		const panel = new PanelApi({ mcp, ctx: context });
 		const shot = await panel.screenshot("960:6938");
 
 		expect(
@@ -262,10 +262,10 @@ test("the picture", async () => {
 	}
 
 	{
-		const { bridge } = fakeBridge(() => ({
+		const { mcp } = fakeBridge(() => ({
 			content: [{ type: "text", text: "no" }],
 		}));
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 
 		let message = "";
 		try {
@@ -282,8 +282,8 @@ test("the picture", async () => {
 });
 test("the tool", async () => {
 	{
-		const { bridge } = fakeBridge(serverAnswer);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const { mcp } = fakeBridge(serverAnswer);
+		const panel = new PanelApi({ mcp, ctx: context });
 		const definition = presentTool.create({
 			panel,
 			imageTool: "mcp__figma__get_screenshot",
@@ -338,8 +338,8 @@ test("the tool", async () => {
 	}
 
 	{
-		const { bridge } = fakeBridge(serverAnswer);
-		const panel = new PanelApi({ bridge, ctx: context });
+		const { mcp } = fakeBridge(serverAnswer);
+		const panel = new PanelApi({ mcp, ctx: context });
 		const definition = presentTool.create({
 			panel,
 			imageTool: "mcp__figma__get_screenshot",
@@ -366,7 +366,7 @@ test("the route", async () => {
 			endpoint: "http://127.0.0.1:3845/mcp",
 		};
 
-		const { bridge, calls } = fakeBridge(serverAnswer);
+		const { mcp, calls } = fakeBridge(serverAnswer);
 		const auth: IntegrationAuthFace<FigmaStatus> = {
 			getStatus: async () => status,
 			signIn: async () => ({ status: "unavailable" }),
@@ -378,7 +378,7 @@ test("the route", async () => {
 
 		const handler = createApiHandler({
 			auth,
-			panel: new PanelApi({ bridge, ctx: context }),
+			panel: new PanelApi({ mcp, ctx: context }),
 		});
 
 		/** One request/response pair, without a socket under it. */
@@ -498,7 +498,7 @@ test("the route", async () => {
 		const refused = createApiHandler({
 			auth,
 			panel: new PanelApi({
-				bridge: fakeBridge(() => ({ content: [] })).bridge,
+				mcp: fakeBridge(() => ({ content: [] })).mcp,
 				ctx: context,
 			}),
 		});
@@ -546,10 +546,10 @@ test("the route", async () => {
 });
 test("a closed Dev Mode connection is answered with the prerequisite", async () => {
 	{
-		const { bridge } = fakeBridge(() => {
+		const { mcp } = fakeBridge(() => {
 			throw new Error("the Figma MCP connection is not open");
 		});
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 
 		let message = "";
 		try {
@@ -568,10 +568,10 @@ test("a closed Dev Mode connection is answered with the prerequisite", async () 
 	}
 
 	{
-		const { bridge } = fakeBridge(() => {
+		const { mcp } = fakeBridge(() => {
 			throw new Error("the Figma MCP connection is not open");
 		});
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 
 		let message = "";
 		try {
@@ -588,13 +588,13 @@ test("a closed Dev Mode connection is answered with the prerequisite", async () 
 });
 test("a failed optional read is reported as a failure, not as nothing", async () => {
 	{
-		const { bridge } = fakeBridge((call) => {
+		const { mcp } = fakeBridge((call) => {
 			if (call.name === "get_variable_defs")
 				throw new Error("the Figma MCP connection is not open");
 
 			return serverAnswer(call);
 		});
-		const panel = new PanelApi({ bridge, ctx: context });
+		const panel = new PanelApi({ mcp, ctx: context });
 		const document = await panel.node({ node: "960:6938" });
 
 		expect(
@@ -621,9 +621,9 @@ test("a failed optional read is reported as a failure, not as nothing", async ()
 	}
 });
 test("the tool's description carries the prerequisite, the image tool and the depth", () => {
-	const { bridge } = fakeBridge(serverAnswer);
+	const { mcp } = fakeBridge(serverAnswer);
 	const definition = presentTool.create({
-		panel: new PanelApi({ bridge, ctx: context }),
+		panel: new PanelApi({ mcp, ctx: context }),
 		imageTool: "mcp__figma__get_screenshot",
 	});
 	const description = definition.description ?? "";

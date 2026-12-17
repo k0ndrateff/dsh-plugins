@@ -7,7 +7,7 @@
  * than a guess.
  */
 
-import type { TagTone } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { TagTone } from "@deepseek-ai/dsh-client-ui-primitives/client";
 
 /** The tone one merge request state is drawn with. */
 export function mrStateTone(state: string | undefined): TagTone {

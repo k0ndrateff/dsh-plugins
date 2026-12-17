@@ -29,7 +29,6 @@ import {
 	checksPresentation,
 } from "./conversation/card-definition";
 import { PLUGIN_ID } from "./plugin-id";
-import { installDevkitStyles } from "./styles/styles-runtime";
 
 /** The client services this half needs. */
 export const inject = ["slots", "uiConversation"];
@@ -41,7 +40,6 @@ export const inject = ["slots", "uiConversation"];
 export const apply = (ctx: Context): void => {
 	// The compiled stylesheet is inlined into this bundle at build time and
 	// tagged with the plugin id, so turning the plugin off removes it too.
-	ctx.effect(() => installDevkitStyles(), "devkit: stylesheet");
 
 	// The card's payload arrives as a durable session record; this definition
 	// turns it into a Chat node the turn tail can select.

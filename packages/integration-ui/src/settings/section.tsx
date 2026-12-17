@@ -26,7 +26,7 @@ import {
 	Input,
 	Modal,
 	StateDot,
-} from "@deepseek-ai/dsh-client-ui-primitives";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { IntegrationStatus } from "dsh-integration-host/status";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";

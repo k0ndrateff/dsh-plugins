@@ -67,7 +67,22 @@ export interface GitLabAuthFace extends IntegrationAuthFace<GitLabStatus> {
 }
 
 export class GitLabAuth implements GitLabAuthFace {
+	private readonly listeners = new Set<() => void>();
+
 	constructor(private readonly deps: AuthDeps) {}
+
+	/**
+	 * Observe the sign-in state after every operation that changes it.
+	 * @param listener - called after a connection, save, or sign-out settles.
+	 * @returns a disposer that stops the observation.
+	 */
+	watch(listener: () => void): () => void {
+		this.listeners.add(listener);
+
+		return () => {
+			this.listeners.delete(listener);
+		};
+	}
 
 	/**
 	 * There is no browser flow to start: the credential is typed by the user.
@@ -95,6 +110,7 @@ export class GitLabAuth implements GitLabAuthFace {
 		state.notice = undefined;
 		state.error = undefined;
 		await this.connect();
+		this.changed();
 
 		return await this.getStatus();
 	}
@@ -108,6 +124,7 @@ export class GitLabAuth implements GitLabAuthFace {
 		state.notice = undefined;
 		state.error = undefined;
 		state.facts = undefined;
+		this.changed();
 	}
 
 	/**
@@ -123,6 +140,7 @@ export class GitLabAuth implements GitLabAuthFace {
 		// failure: the card should ask for one, not paint a red error.
 		if ((await token.read()) === undefined) {
 			state.facts = undefined;
+			this.changed();
 
 			return false;
 		}
@@ -132,12 +150,14 @@ export class GitLabAuth implements GitLabAuthFace {
 
 			state.facts = account;
 			state.notice = undefined;
+			this.changed();
 
 			return true;
 		} catch (error) {
 			state.facts = undefined;
 			state.error = errorText(error);
 			loggerOf(ctx).warn("[gitlab] %s", state.error);
+			this.changed();
 
 			return false;
 		}
@@ -172,4 +192,9 @@ export class GitLabAuth implements GitLabAuthFace {
 
 	/** Nothing is in flight without a browser flow, so nothing is waited for. */
 	async settleNotice(): Promise<void> {}
+
+	/** Tell observers that the cached state may have changed. */
+	private changed(): void {
+		for (const listener of [...this.listeners]) listener();
+	}
 }

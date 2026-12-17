@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "GitLab",
+		"description": "在 DeepSeek Harness 中通过 GitLab REST API 和个人访问令牌查看合并请求、审查讨论和流水线。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "Figma",
+		"description": "在 DeepSeek Harness 中通过本地 Figma Dev Mode 服务器查看设计画框、变量和 Code Connect 映射。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

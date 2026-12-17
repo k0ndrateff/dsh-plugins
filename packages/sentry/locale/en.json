@@ -1,6 +1,7 @@
 {
 	"meta": {
 		"title": "Sentry",
-		"description": "Sentry errors in DeepSeek Harness: search them, read one with its stack trace, and resolve, ignore or assign it."
+		"description": "Sentry errors in DeepSeek Harness: search them, read one with its stack trace, and resolve, ignore or assign it.",
+		"detail": "docs/DETAIL.md"
 	}
 }

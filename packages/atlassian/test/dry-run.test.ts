@@ -41,6 +41,8 @@ const registered = {
 	commands: [] as unknown[],
 	flows: [] as unknown[],
 	routes: [] as unknown[],
+	servers: [] as unknown[],
+	accounts: [] as unknown[],
 };
 
 /**
@@ -76,7 +78,7 @@ function assertJsonRepresentable(record: unknown): unknown {
 	return roundTripped;
 }
 
-/** A bridge that answers from one function, for the tool and panel tests. */
+/** A mcp that answers from one function, for the tool and panel tests. */
 function fakeBridge(
 	call: (name: string, args: Record<string, unknown>) => unknown,
 ): McpBridge {
@@ -96,12 +98,22 @@ function fakeStore(ctx: Context): GrantStore {
 
 /** A harness context with just enough surface for this plugin. */
 function fakeContext(): Context {
+	const webServer = {
+		register: (route: unknown) => {
+			registered.routes.push(route);
+
+			return () => {};
+		},
+	};
 	const fake = {
 		logger: {
 			info: (...args: unknown[]) => console.log("  log:", ...args),
 			warn: (...args: unknown[]) => console.log("  warn:", ...args),
 		},
-		tools: { register: () => () => {} },
+		tools: {
+			register: () => () => {},
+			getAll: () => [],
+		},
 		credentials: {
 			readRecord: async (key: string) => records.get(key),
 			modifyRecord: async (
@@ -119,6 +131,28 @@ function fakeContext(): Context {
 		commands: {
 			register: (command: unknown) => registered.commands.push(command),
 		},
+		mcpManager: {
+			register: (name: string, entry: unknown) => {
+				registered.servers.push({ name, entry });
+
+				return () => {};
+			},
+			list: () => [],
+			startAuthorization: async () => {
+				throw new Error("not signed in");
+			},
+			cancelAuthorization: async () => {},
+			signOut: async () => {},
+			restart: async () => {},
+		},
+		mcpAccounts: {
+			register: (registration: unknown) => {
+				registered.accounts.push(registration);
+
+				return () => {};
+			},
+		},
+		on: () => () => {},
 		authorization: {
 			registerFlow: (flow: unknown) => {
 				registered.flows.push(flow);
@@ -127,16 +161,8 @@ function fakeContext(): Context {
 			},
 			cancel: () => {},
 		},
-		get: (name: string) =>
-			name === "webServer"
-				? {
-						register: (route: unknown) => {
-							registered.routes.push(route);
-
-							return () => {};
-						},
-					}
-				: undefined,
+		webServer,
+		get: (name: string) => (name === "webServer" ? webServer : undefined),
 		// The route waits for this service; the fake answers as the harness does
 		// once it is there, which is what a dry-run cares about.
 		inject: (_deps: readonly string[], callback: (scoped: unknown) => void) => {
@@ -255,8 +281,12 @@ const ctx = fakeContext();
 test("the host against recorded payloads", async () => {
 	apply(ctx, { endpoint: resolveConfig(undefined).endpoint });
 	expect(
-		registered.flows.length === 1,
-		"apply registers one authorization flow",
+		registered.servers.length === 1,
+		"apply registers one MCP server with the manager",
+	).toBe(true);
+	expect(
+		registered.accounts.length === 1,
+		"apply registers the connector account",
 	).toBe(true);
 	expect(
 		registered.commands.length === 1,
@@ -582,7 +612,7 @@ test("the host against recorded payloads", async () => {
 		`an HTML snippet becomes the text to summarize — ${String(found.pages[0]?.rawText)}`,
 	).toBe(true);
 
-	// The whole card pipeline, with both the MCP bridge and the model absent: the
+	// The whole card pipeline, with both the MCP mcp and the model absent: the
 	// tool must still resolve, project and record a card that carries no raw text.
 	const calls: { name: string; args: Record<string, unknown> }[] = [];
 	const state = new RuntimeState<SiteFacts>();
@@ -593,7 +623,7 @@ test("the host against recorded payloads", async () => {
 		return name === "searchJiraIssuesUsingJql" ? searchPayload : cqlPayload;
 	});
 
-	const tool = presentTool.create({ ctx, bridge: cardBridge, state });
+	const tool = presentTool.create({ ctx, mcp: cardBridge, state });
 	const outcome = (await tool.execute(
 		{ jql: "project = DEV", title: "План на день" },
 		{
@@ -608,7 +638,7 @@ test("the host against recorded payloads", async () => {
 
 	expect(
 		calls[0]?.name === "searchJiraIssuesUsingJql",
-		"the tool resolves through the MCP bridge",
+		"the tool resolves through the MCP mcp",
 	).toBe(true);
 	expect(
 		Array.isArray(fields) && fields.includes("description"),
@@ -641,7 +671,7 @@ test("the host against recorded payloads", async () => {
 
 	const emptyTool = presentTool.create({
 		ctx,
-		bridge: fakeBridge(() => mcp({ issues: [], isLast: true })),
+		mcp: fakeBridge(() => mcp({ issues: [], isLast: true })),
 		state,
 	});
 	const empty = (await emptyTool.execute(
@@ -801,7 +831,7 @@ test("the host against recorded payloads", async () => {
 		}
 	});
 
-	const panel = new PanelApi({ bridge: panelBridge, state: panelState });
+	const panel = new PanelApi({ mcp: panelBridge, state: panelState });
 	const loaded = await panel.issue("DEV-6471");
 
 	expect(loaded.key === "DEV-6471", "the panel loads the issue").toBe(true);

@@ -18,8 +18,8 @@ import {
 	SettingsValueField,
 	settingsNumberField,
 	settingsTextField,
-} from "@deepseek-ai/dsh-client-ui-primitives";
-import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-primitives/client";
+import type { PropsRuntime } from "@deepseek-ai/dsh-client-ui-slots/client";
 import { isRecord } from "dsh-integration-host/shape";
 import type { ReactNode } from "react";
 import { useState } from "react";

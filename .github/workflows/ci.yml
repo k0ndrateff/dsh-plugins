@@ -14,6 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       # Build first: a plugin's typecheck resolves the libraries through the
@@ -26,7 +29,7 @@ jobs:
           found=$(grep -Rho 'require("[^"]*")' packages/*/lib/client.js | sort -u || true)
           bad=""
           if [ -n "$found" ]; then
-            bad=$(printf '%s\n' "$found" | grep -vE '^require\("(react|react/jsx-runtime|react-dom|react-dom/client|@deepseek-ai/cordis|@deepseek-ai/dsh-client-ui-primitives|@deepseek-ai/dsh-client-ui-slots|@deepseek-ai/dsh-client-store|@deepseek-ai/dsh-client-ui-dockkit|@tanstack/react-virtual|zod)"\)$' || true)
+            bad=$(printf '%s\n' "$found" | grep -vE '^require\("(react|react/jsx-runtime|react-dom|react-dom/client|@deepseek-ai/cordis|@deepseek-ai/dsh-client-ui-primitives(/client)?|@deepseek-ai/dsh-client-ui-slots(/client)?|@deepseek-ai/dsh-client-store|@deepseek-ai/dsh-client-ui-dockkit(/client)?|@tanstack/react-virtual|zod)"\)$' || true)
           fi
           if [ -n "$bad" ]; then
             echo "unexpected client require():"

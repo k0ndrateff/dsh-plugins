@@ -1,0 +1,7 @@
+{
+	"meta": {
+		"title": "Sentry",
+		"description": "在 DeepSeek Harness 中搜索 Sentry 错误、查看堆栈跟踪，并解决、忽略或指派问题。",
+		"detail": "docs/DETAIL.zh.md"
+	}
+}

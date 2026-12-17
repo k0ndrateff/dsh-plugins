@@ -6,7 +6,7 @@
  * click away.
  */
 
-import { Tag } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Tag } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { JobCard } from "../../shared/meta";
 import {
 	jobFailureReasonLabel,

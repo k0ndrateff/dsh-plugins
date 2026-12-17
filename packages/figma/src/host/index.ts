@@ -9,8 +9,8 @@
  * panel to the Web Client.
  *
  * Figma is reached through its Dev Mode MCP server, which the desktop app serves
- * on loopback. That server needs no credential, so this plugin stores none and
- * the bridge is built without an `authProvider`; what it needs is the app to be
+ * on loopback. That server needs no credential, so this plugin stores none; the
+ * harness's MCP manager owns the connection and what it needs is the app to be
  * running, which is what the settings card reports when it is not.
  *
  * This module is the composition root: it builds one of each collaborator and
@@ -21,14 +21,17 @@ import type { Context } from "@deepseek-ai/cordis";
 // Each of these brings a service declaration into this program: `ctx.tools` and
 // `ctx.commands` are declared by the packages that own them, not by cordis.
 import type {} from "@deepseek-ai/dsh-commands";
+import type {} from "@deepseek-ai/dsh-mcp-manager";
 import type {} from "@deepseek-ai/dsh-tools";
-import { mountIntegrationRoute, RuntimeState } from "dsh-integration-host";
-import { loggerOf, McpBridge, publicToolName } from "dsh-mcp-oauth";
-import pkg from "../../package.json";
+import {
+	ManagedMcp,
+	mountIntegrationRoute,
+	RuntimeState,
+} from "dsh-integration-host";
+import { loggerOf, publicToolName } from "dsh-mcp-oauth";
 import { FigmaAuth } from "./auth";
 import { type ConfigInput, PLUGIN_NAME, resolveConfig } from "./config";
 import { PanelApi } from "./panels/panel";
-import { profileOf } from "./profile";
 import { COMMAND_NAME, createCommandHandler } from "./surface/command";
 import { createApiHandler, ROUTE_PREFIX } from "./surface/http";
 import { presentTool } from "./tools/present";
@@ -36,10 +39,13 @@ import { presentTool } from "./tools/present";
 export const name = PLUGIN_NAME;
 
 /** Services this plugin needs before it can activate. */
-export const inject = ["tools", "commands"];
+export const inject = ["tools", "commands", "mcpManager"];
 
-/** How the Dev Mode server sees this client. */
-const CLIENT_INFO = { name: "dsh-figma", version: pkg.version };
+/** The manager key and tool namespace of the Dev Mode server. */
+const SERVER_NAME = "figma";
+
+/** The prefix every tool of this server is published under. */
+const TOOL_NAMESPACE = "figma";
 
 /**
  * @param ctx - host context carrying tools and commands.
@@ -49,11 +55,16 @@ export function apply(ctx: Context, configInput?: ConfigInput): void {
 	const config = resolveConfig(configInput);
 	const state = new RuntimeState();
 	const logger = loggerOf(ctx);
-	const profile = profileOf(config);
 
-	const bridge = new McpBridge({ profile, clientInfo: CLIENT_INFO });
-	const auth = new FigmaAuth({ ctx, config, bridge, state });
-	const panel = new PanelApi({ bridge, ctx });
+	const mcp = new ManagedMcp(ctx, SERVER_NAME, TOOL_NAMESPACE);
+
+	mcp.register({
+		transport: "streamable-http",
+		url: config.endpoint,
+	});
+
+	const auth = new FigmaAuth({ ctx, config, mcp, state });
+	const panel = new PanelApi({ mcp, ctx });
 
 	// The command registration belongs to this plugin's Cordis fiber, so it is
 	// withdrawn with the plugin.
@@ -69,7 +80,7 @@ export function apply(ctx: Context, configInput?: ConfigInput): void {
 	ctx.tools.register(
 		presentTool.create({
 			panel,
-			imageTool: publicToolName("get_screenshot", profile.toolNamespace),
+			imageTool: publicToolName("get_screenshot", TOOL_NAMESPACE),
 		}),
 	);
 
@@ -79,8 +90,6 @@ export function apply(ctx: Context, configInput?: ConfigInput): void {
 		prefix: ROUTE_PREFIX,
 		handler: createApiHandler({ auth, panel }),
 	});
-
-	ctx.effect(() => () => bridge.drop(), "figma: MCP bridge");
 
 	// The desktop app may not be running, and that is an ordinary state rather
 	// than a failure: the plugin stays dormant until someone starts it and asks
